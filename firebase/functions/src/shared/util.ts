@@ -116,6 +116,24 @@ export function zonedParts(at: Date = new Date(), tz = DEFAULT_TZ): { date: stri
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${hh}:${parts.minute}:${parts.second}`, hour };
 }
 
+/**
+ * The UTC instant of a wall-clock time in a time zone, e.g. zonedToUtc('2026-11-20', '00:00:00', 'Asia/Dubai').
+ * Two passes settle the offset around daylight-saving changes.
+ */
+export function zonedToUtc(date: string, time = '00:00:00', tz = DEFAULT_TZ): Date {
+  const [y, mo, d] = date.split('-').map(Number);
+  const [h, mi, s] = time.split(':').map(Number);
+  const wall = Date.UTC(y, mo - 1, d, h || 0, mi || 0, s || 0);
+  let utc = wall;
+  for (let i = 0; i < 2; i++) {
+    const p = zonedParts(new Date(utc), tz);
+    const [py, pm, pd] = p.date.split('-').map(Number);
+    const [ph, pmi, ps] = p.time.split(':').map(Number);
+    utc += wall - Date.UTC(py, pm - 1, pd, ph, pmi, ps); // move by the gap between wanted and shown wall time
+  }
+  return new Date(utc);
+}
+
 /** `HH:mm` local time. */
 export function localHm(at: Date = new Date(), tz = DEFAULT_TZ): string {
   return zonedParts(at, tz).time.slice(0, 5);

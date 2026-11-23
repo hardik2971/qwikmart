@@ -20,6 +20,7 @@ import { ApiError } from '../errors';
 import { fb, storageModule } from '../firebase';
 import type { Address, AppNotification, Id, ReferralData, User, WalletData, Withdrawal } from '../types';
 import { call, customerUid, guard, iso, num, type Raw } from './core';
+import { useLocationStore } from '@/store';
 import { publicSettings } from './catalog';
 
 const db = () => fb().db;
@@ -242,7 +243,9 @@ export async function wallet(): Promise<WalletData> {
 
 export async function rechargeWallet(amount: number, gateway: string) {
   const returnUrl = typeof window !== 'undefined' ? `${window.location.origin}/wallet?recharge_return=1` : undefined;
-  const r = await call<Raw>('walletRecharge', { amount, gateway, return_url: returnUrl });
+  // charged in the currency of the country the customer is shopping in
+  const countryId = useLocationStore.getState().country?.id;
+  const r = await call<Raw>('walletRecharge', { amount, gateway, return_url: returnUrl, ...(countryId ? { country_id: String(countryId) } : {}) });
   return { payment: r, recharge_id: r.recharge_id as string };
 }
 

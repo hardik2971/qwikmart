@@ -7,7 +7,8 @@ import toast, { Toaster } from 'react-hot-toast';
 import { isUsingMock } from '@/lib/api';
 import { clearSession, ensureGuestSession, isSessionPending } from '@/lib/auth';
 import { firebaseAuth } from '@/lib/firebase';
-import { LANGUAGES } from '@/lib/i18n';
+import { isRtl, useI18nStore } from '@/lib/i18n';
+import { loadLanguages, loadTranslations } from '@/lib/i18n-remote';
 import { setMockContextProvider, setMockUnauthorizedHandler } from '@/lib/mock/client';
 import { useAuthStore, useCartStore, useLocationStore, useUiStore } from '@/store';
 import { ApiError } from '@/lib/errors';
@@ -24,11 +25,23 @@ setMockContextProvider(() => ({
 
 function DirectionSync() {
   const lang = useUiStore((s) => s.language);
+  const languages = useI18nStore((s) => s.languages);
+  // admin-managed languages (Admin → Languages) + English texts (fallback for every language)
   useEffect(() => {
-    const rtl = LANGUAGES.find((l) => l.code === lang)?.rtl ?? false;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+    loadLanguages().then((list) => {
+      // the saved language was removed or switched off in the admin panel → use the default language
+      const cur = useUiStore.getState().language;
+      if (list.length && !list.some((l) => l.code === cur)) useUiStore.getState().setLanguage(list[0].code);
+    });
+    loadTranslations('en');
+  }, []);
+  useEffect(() => {
+    loadTranslations(lang);
   }, [lang]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isRtl(lang) ? 'rtl' : 'ltr';
+  }, [lang, languages]);
   useEffect(() => {
     useCartStore.getState().ensureGuestToken();
   }, []);

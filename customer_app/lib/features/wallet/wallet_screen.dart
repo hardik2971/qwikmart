@@ -403,7 +403,7 @@ class _AddMoneySheetState extends ConsumerState<_AddMoneySheet> {
     try {
       final repo = ref.read(accountRepoProvider);
       // walletRecharge → gateway payload (+ recharge_id); hosted checkout, then verifyWalletRecharge.
-      final r = await repo.rechargeWallet(v, _method);
+      final r = await repo.rechargeWallet(v, _method, countryId: ref.read(sessionProvider).countryId);
       // Razorpay: native checkout sheet, then verifyWalletRecharge with the signed payment.
       if (RazorpayCheckout.supports(r) &&
           asString(r['recharge_id']).isNotEmpty) {

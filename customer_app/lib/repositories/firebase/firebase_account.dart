@@ -216,8 +216,11 @@ class FirebaseAccountRepository extends AccountRepository {
       });
 
   @override
-  Future<Map<String, dynamic>> rechargeWallet(double amount, String method) =>
-      guard(() => Fb.callMap('walletRecharge', {'amount': amount, 'gateway': method}));
+  Future<Map<String, dynamic>> rechargeWallet(double amount, String method, {String? countryId}) => guard(() => Fb.callMap('walletRecharge', {
+        'amount': amount,
+        'gateway': method,
+        if (countryId != null && countryId.isNotEmpty) 'country_id': countryId,
+      }));
 
   @override
   Future<String> verifyRecharge(String rechargeId, Map<String, dynamic> payload) => guard(() async {

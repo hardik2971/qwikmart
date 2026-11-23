@@ -11,7 +11,7 @@ import { errMsg, timeAgo } from '@/lib/format';
 import type { Translation } from '@/lib/types';
 import { PageHeader, Loading, Forbidden, cx } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
-import { PLATFORMS, SUPPORTED, downloadJson, starterKeys } from './languageData';
+import { PLATFORMS, PLATFORM_STRINGS, SUPPORTED, downloadJson, starterKeys } from './languageData';
 
 interface Row { id: number; k: string; v: string }
 let seq = 0;
@@ -58,7 +58,12 @@ export default function TranslationEditorPage() {
           code === defCode ? Promise.resolve(null) : fetchDoc<Translation>('translations', `${defCode}_${platform}`),
         ]);
         if (!alive) return;
-        const d = code === defCode ? starterKeys(platform) : (dflt?.data && Object.keys(dflt.data).length ? dflt.data : starterKeys(platform));
+        let d = code === defCode ? starterKeys(platform) : (dflt?.data && Object.keys(dflt.data).length ? dflt.data : starterKeys(platform));
+        // Website and apps: always offer every key they use (texts from the default language where it has them)
+        if (PLATFORM_STRINGS[platform]) {
+          const site = starterKeys(platform);
+          d = Object.fromEntries(Object.keys(site).map((k) => [k, (code !== defCode && dflt?.data?.[k]) || site[k]]));
+        }
         setDefaults(d);
         const data = cur?.data || {};
         setRows(toRows(data)); setText(JSON.stringify(data, null, 2)); setUpdatedAt(cur?.updated_at || null); setError('');

@@ -314,7 +314,7 @@ class MockAccountRepository extends AccountRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> rechargeWallet(double amount, String method) async {
+  Future<Map<String, dynamic>> rechargeWallet(double amount, String method, {String? countryId}) async {
     final r = await api.post('/wallet/recharge', body: {'amount': amount, 'payment_method': method});
     return {...r.map, 'message': r.message};
   }

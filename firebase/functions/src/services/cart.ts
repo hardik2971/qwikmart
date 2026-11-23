@@ -1,6 +1,6 @@
 /** Cart pricing engine (Laravel CartService::summary) shared by cartSummary and placeOrder. */
 import type { DocumentReference, DocumentSnapshot, Query, QuerySnapshot } from 'firebase-admin/firestore';
-import { db, invalid, precondition, publicSettings, Transaction, tzOf } from '../shared/firebase';
+import { countryLocale, db, invalid, precondition, publicSettings, Transaction, tzOf } from '../shared/firebase';
 import type { AddressDoc, CartLineDoc, CartSummaryItem, CartSummaryResult, Mode, ProductDoc, StoreStockDoc, UserDoc, VariantDoc } from '../shared/types';
 import { formatMoney, haversineKm, isOn, money, num, pick } from '../shared/util';
 import { currentSurge, deliveryChargeFor, deliveryMinutes, findZone, getZone, round2, storeFor, StoreRec, ZoneRec } from './zones';
@@ -87,8 +87,9 @@ export interface SummaryInternal {
 export async function cartSummary(args: SummaryArgs, reader: Reader = dbReader, strict = false): Promise<{ summary: CartSummaryResult; internal: SummaryInternal }> {
   const settings = await publicSettings();
   const taxInclusive = settings.tax_inclusive ?? true;
-  const tz = tzOf(settings);
-  const sym = settings.currency_symbol ?? '₹';
+  // replaced by the zone's country time zone / currency once the zone is known (below)
+  let tz = tzOf(settings);
+  let sym = settings.currency_symbol ?? '₹';
   const lang = args.lang || 'en';
   const mode: Mode = args.mode === 'ecommerce' ? 'ecommerce' : 'quick';
   const issues: string[] = [];
@@ -132,6 +133,8 @@ export async function cartSummary(args: SummaryArgs, reader: Reader = dbReader, 
     }
   }
   if (zone) store = await storeFor(zone.id, mode, lat, lng);
+  // surge / promo time windows and money in messages follow the zone's country
+  ({ timezone: tz, currency_symbol: sym } = await countryLocale(zone?.country_id ?? store?.country_id ?? null, settings));
   const stockStoreId = mode === 'quick' && store ? store.id : null;
 
   // Aggregate lines per variant

@@ -44,7 +44,6 @@ export async function placeOrder(uid: string, input: PlaceOrderInput): Promise<{
   if (deliveryType === 'delivery' && !input.address_id) invalid('Please select a delivery address.', { field: 'address_id' });
   if (!(await isMethodEnabled(method))) invalid('Selected payment method is not available.', { field: 'payment_method' });
   const settings = await publicSettings();
-  const sym = settings.currency_symbol ?? '₹';
   const orderRef = db.collection('orders').doc();
   const online = isOnlineMethod(method);
 
@@ -63,7 +62,7 @@ export async function placeOrder(uid: string, input: PlaceOrderInput): Promise<{
     if (method === 'wallet' && summary.total > 0.009) precondition('Insufficient wallet balance to pay for this order.');
     if (method === 'cod' && summary.items.some((i) => !i.cod_allowed)) precondition('Cash on Delivery is not available for one or more items in your cart.');
     const codMax = num(settings.cod?.max_amount);
-    if (method === 'cod' && codMax > 0 && summary.total > codMax) precondition(`Cash on Delivery is available for orders up to ${formatMoney(codMax, sym)}.`);
+    if (method === 'cod' && codMax > 0 && summary.total > codMax) precondition(`Cash on Delivery is available for orders up to ${formatMoney(codMax, internal.currencySymbol)}.`);
 
     const ledger = new WalletLedger(tx);
     if (summary.wallet_used > 0) await ledger.load(uid);

@@ -13,7 +13,7 @@ import { fetchList, limit, orderBy, useDocQ, useListQ, useLiveDoc, useStores, us
 import { usePanel } from '@/lib/panel';
 import { useAuth } from '@/lib/auth';
 import { adminUpdateOrderStatus, assignDeliveryBoy, deleteOrder, getInvoiceUrl, updatePaymentStatus } from '@/lib/callables';
-import { fmtDateTime, imgUrl, money, timeAgo } from '@/lib/format';
+import { fmtDateTime, imgUrl, money, moneyIn, timeAgo } from '@/lib/format';
 import type { Chat, Order, OrderStatus, ReturnRequest, UserDoc } from '@/lib/types';
 import { Avatar, Card, Empty, Forbidden, Loading, StatusPill, cx } from '@/components/ui';
 import { PointsMap } from '@/components/map';
@@ -258,11 +258,11 @@ export default function OrderDetailPage() {
                           </div>
                         </td>
                         <td className="whitespace-nowrap">
-                          {money(unit)}
-                          {it.sale_price != null && Number(it.sale_price) < Number(it.price) && <div className="text-xs text-muted line-through">{money(it.price)}</div>}
+                          {moneyIn(unit, order.country_id)}
+                          {it.sale_price != null && Number(it.sale_price) < Number(it.price) && <div className="text-xs text-muted line-through">{moneyIn(it.price, order.country_id)}</div>}
                         </td>
                         <td>× {it.qty}</td>
-                        <td className="!text-right font-semibold whitespace-nowrap">{money(it.total)}</td>
+                        <td className="!text-right font-semibold whitespace-nowrap">{moneyIn(it.total, order.country_id)}</td>
                       </tr>
                     );
                   })}
@@ -275,15 +275,15 @@ export default function OrderDetailPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <dl className="space-y-2 text-sm">
                 {sumRows.filter(([label, amt]) => label === 'Subtotal' || Number(amt || 0) > 0).map(([label, amt, minus]) => (
-                  <div key={label} className="flex justify-between"><dt className="text-muted">{label}</dt><dd className={minus ? 'text-red-500' : ''}>{minus ? '- ' : ''}{money(amt)}</dd></div>
+                  <div key={label} className="flex justify-between"><dt className="text-muted">{label}</dt><dd className={minus ? 'text-red-500' : ''}>{minus ? '- ' : ''}{moneyIn(amt, order.country_id)}</dd></div>
                 ))}
-                <div className="flex justify-between border-t border-line dark:border-dark-line pt-2 text-base font-extrabold text-navy dark:text-white"><dt>Total</dt><dd>{money(t.total)}</dd></div>
+                <div className="flex justify-between border-t border-line dark:border-dark-line pt-2 text-base font-extrabold text-navy dark:text-white"><dt>Total</dt><dd>{moneyIn(t.total, order.country_id)}</dd></div>
               </dl>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between"><dt className="text-muted">Payment Method</dt><dd className="font-medium">{paymentMethodLabel(order.payment_method)}</dd></div>
                 <div className="flex justify-between"><dt className="text-muted">Payment Status</dt><dd><StatusPill status={order.payment_status} label={PAYMENT_STATUSES[order.payment_status]} /></dd></div>
                 {order.transaction_id && <div className="flex justify-between gap-3"><dt className="text-muted">Transaction ID</dt><dd className="font-mono text-xs break-all text-right">{order.transaction_id}</dd></div>}
-                {toCollect > 0 && <div className="flex justify-between"><dt className="text-muted">To Collect (COD)</dt><dd className="font-bold text-amber-600">{money(toCollect)}</dd></div>}
+                {toCollect > 0 && <div className="flex justify-between"><dt className="text-muted">To Collect (COD)</dt><dd className="font-bold text-amber-600">{moneyIn(toCollect, order.country_id)}</dd></div>}
                 {order.notes && <div><dt className="text-muted">Order Notes</dt><dd className="mt-1">{order.notes}</dd></div>}
                 {order.cancel_reason && (
                   <div><dt className="text-muted">Cancel Reason</dt><dd className="mt-1 text-red-600">{order.cancel_reason} {order.cancelled_by && <span className="text-muted">({order.cancelled_by.charAt(0).toUpperCase() + order.cancelled_by.slice(1)})</span>}</dd></div>
@@ -302,7 +302,7 @@ export default function OrderDetailPage() {
                       <tr key={r.id}>
                         <td className="font-semibold">{r.return_number}</td>
                         <td>{r.qty}</td>
-                        <td>{money(r.refund_amount)}</td>
+                        <td>{moneyIn(r.refund_amount, order.country_id)}</td>
                         <td><StatusPill status={r.status} label={RETURN_STATUSES[r.status]} /></td>
                         <td className="!text-right"><Link href={p(`/returns/view/${r.id}`)} className="icon-btn"><Eye className="w-4 h-4" /></Link></td>
                       </tr>

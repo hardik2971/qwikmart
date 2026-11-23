@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev -p 3001",
     "sync-indexes": "node scripts/sync-indexes.mjs",
-    "prebuild": "node scripts/sync-indexes.mjs",
+    "sync-web-strings": "node scripts/sync-web-strings.mjs",
+    "sync-app-strings": "node scripts/sync-app-strings.mjs",
+    "prebuild": "node scripts/sync-indexes.mjs && node scripts/sync-web-strings.mjs && node scripts/sync-app-strings.mjs",
     "build": "next build",
     "start": "next start -p 3001",
     "lint": "eslint src",

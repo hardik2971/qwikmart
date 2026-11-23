@@ -44,6 +44,13 @@ export function money(n: any, symbol?: string): string {
   const v = Number(n || 0);
   return `${symbol ?? _currency}${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
+/** Currency symbol of every country (set by PanelProvider from the countries collection). */
+let _countrySymbols: Record<string, string> = {};
+export function setCountrySymbols(m: Record<string, string>) { _countrySymbols = m; }
+/** Symbol of a country, or the panel's current symbol when the country is unknown. */
+export function symbolFor(countryId?: string | null): string { return (countryId && _countrySymbols[countryId]) || _currency; }
+/** Money in the currency of the record's own country (orders, returns, …), e.g. moneyIn(order.totals.total, order.country_id). */
+export function moneyIn(n: any, countryId?: string | null): string { return money(n, symbolFor(countryId)); }
 export function num(n: any): string { return Number(n || 0).toLocaleString('en-IN'); }
 
 /** Pick a translation: field[lang] ?? field.en ?? first value. */

@@ -10,7 +10,7 @@ import { fetchDoc, fetchList, limit, orderBy, useCountries, where, countDocs } f
 import { useAuth } from '@/lib/auth';
 import { usePanel } from '@/lib/panel';
 import type { Address, Order, Referral, UserDoc, WalletTxn } from '@/lib/types';
-import { errMsg, fmtDate, fmtDateTime, money, statusLabel, timeAgo } from '@/lib/format';
+import { errMsg, fmtDate, fmtDateTime, money, moneyIn, statusLabel, timeAgo } from '@/lib/format';
 import { cx, Avatar, Card, Empty, Forbidden, Loading, PageHeader, RowActions, StatCard, StatusPill } from '@/components/ui';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/toast';
@@ -160,7 +160,7 @@ export default function CustomerViewPage() {
                         <td className="font-semibold text-navy dark:text-white">{o.order_number}</td>
                         <td className="whitespace-nowrap text-muted">{fmtDateTime(o.created_at)}</td>
                         <td className="uppercase text-xs">{o.payment_method}</td>
-                        <td className="font-semibold whitespace-nowrap">{money(o.totals?.grand_total ?? o.totals?.total)}</td>
+                        <td className="font-semibold whitespace-nowrap">{moneyIn(o.totals?.grand_total ?? o.totals?.total, o.country_id)}</td>
                         <td><StatusPill status={o.status} /></td>
                         <td><RowActions view={p(`/orders/view/${o.id}`)} /></td>
                       </tr>

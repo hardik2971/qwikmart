@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
+import { create } from 'zustand';
 import { useUiStore, type Lang } from '@/store';
 
 /** Lightweight i18n: flat dictionaries, `{var}` interpolation, English fallback. */
@@ -290,21 +291,48 @@ const hi: Dict = {
   language: 'भाषा',
 };
 
-const dicts: Record<Lang, Dict> = { en, ar, hi };
+/** Built-in texts (always available, also offline / in demo mode). */
+const builtIn: Record<string, Dict> = { en, ar, hi };
 
-export const LANGUAGES: { code: Lang; name: string; rtl: boolean }[] = [
+export interface LanguageOption { code: Lang; name: string; rtl: boolean }
+
+/** Built-in languages, used until (or unless) Admin → Languages has active languages. */
+export const LANGUAGES: LanguageOption[] = [
   { code: 'en', name: 'English', rtl: false },
   { code: 'ar', name: 'العربية', rtl: true },
   { code: 'hi', name: 'हिन्दी', rtl: false },
 ];
 
+/**
+ * Languages and texts managed in the admin panel (Admin → Languages): the active `languages/{code}` documents and
+ * `translations/{code}_website.data`. Loaded by `lib/i18n-remote.ts`; an admin translation wins over the built-in
+ * text of that language, and every missing text falls back to English.
+ */
+interface I18nState { languages: LanguageOption[] | null; remote: Record<string, Dict> }
+export const useI18nStore = create<I18nState>(() => ({ languages: null, remote: {} }));
+
 export function translate(lang: Lang, key: TKey, vars?: Record<string, string | number>) {
-  let s = dicts[lang]?.[key] ?? en[key] ?? key;
+  const { remote } = useI18nStore.getState();
+  let s = remote[lang]?.[key] ?? builtIn[lang]?.[key] ?? remote.en?.[key] ?? en[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
   return s;
 }
 
 export function useT() {
   const lang = useUiStore((s) => s.language);
-  return useCallback((key: TKey, vars?: Record<string, string | number>) => translate(lang, key, vars), [lang]);
+  const remote = useI18nStore((s) => s.remote);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `remote` re-creates t() when admin texts arrive
+  return useCallback((key: TKey, vars?: Record<string, string | number>) => translate(lang, key, vars), [lang, remote]);
+}
+
+/** Languages to offer in the language pickers: the admin's active languages, else the built-in three. */
+export function useLanguages(): LanguageOption[] {
+  const list = useI18nStore((s) => s.languages);
+  return list && list.length ? list : LANGUAGES;
+}
+
+/** Right-to-left? (admin language flag, else the built-in list, else the usual RTL scripts). */
+export function isRtl(code: string): boolean {
+  const l = (useI18nStore.getState().languages ?? []).find((x) => x.code === code) ?? LANGUAGES.find((x) => x.code === code);
+  return l ? l.rtl : ['ar', 'ur', 'fa', 'he'].includes(code);
 }

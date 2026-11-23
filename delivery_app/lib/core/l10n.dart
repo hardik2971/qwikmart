@@ -1,15 +1,55 @@
+import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
-/// Lightweight map-based localisation (en / ar / hi). Arabic is RTL — the
-/// directionality comes from [GlobalWidgetsLocalizations] automatically.
+import 'remote_l10n.dart';
+
+export 'remote_l10n.dart' show LanguageOption, RemoteL10n;
+
+/// Map-based localisation: admin texts (Admin → Languages → Rider App, see [RemoteL10n]) over the built-in
+/// en / ar / hi maps below. Missing keys fall back to English. Languages added in the admin panel appear in the
+/// language picker automatically; RTL comes from Flutter or, for languages Flutter does not ship, the admin flag.
 class AppLocalizations {
   AppLocalizations(this.locale);
   final Locale locale;
 
-  static const supportedLocales = [Locale('en'), Locale('ar'), Locale('hi')];
-  static const languageNames = {'en': 'English', 'ar': 'العربية', 'hi': 'हिन्दी'};
+  /// Languages built into the app (always available, also offline / in the demo).
+  static const builtInLanguages = [
+    LanguageOption('en', 'English'),
+    LanguageOption('ar', 'العربية', rtl: true),
+    LanguageOption('hi', 'हिन्दी'),
+  ];
+  static const _rtlScripts = {'ar', 'ur', 'fa', 'he', 'ps', 'sd', 'ug', 'yi', 'ckb'};
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _Delegate();
+  /// Languages to offer: the admin's active languages, else the built-in three.
+  static List<LanguageOption> get options => RemoteL10n.languages.isNotEmpty ? RemoteL10n.languages : builtInLanguages;
+
+  /// code → display name of [options].
+  static Map<String, String> get languageNames => {for (final o in options) o.code: o.name};
+
+  static List<Locale> get supportedLocales => [
+        for (final code in {for (final o in builtInLanguages) o.code, for (final o in RemoteL10n.languages) o.code}) Locale(code),
+      ];
+
+  static bool rtlOf(String code) {
+    for (final o in [...RemoteL10n.languages, ...builtInLanguages]) {
+      if (o.code == code) return o.rtl;
+    }
+    return _rtlScripts.contains(code);
+  }
+
+  /// Delegates for MaterialApp: app texts + Flutter's own texts, with English Material/Cupertino texts (and the right
+  /// text direction) for languages Flutter does not ship, so any admin-added language works.
+  static List<LocalizationsDelegate<dynamic>> delegates(int version) => [
+        _Delegate(version),
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        const _FallbackMaterialDelegate(),
+        const _FallbackCupertinoDelegate(),
+        const _FallbackWidgetsDelegate(),
+      ];
 
   /// Last loaded localisation – for code without a BuildContext (error messages).
   static AppLocalizations current = AppLocalizations(const Locale('en'));
@@ -17,23 +57,73 @@ class AppLocalizations {
   static AppLocalizations of(BuildContext context) =>
       Localizations.of<AppLocalizations>(context, AppLocalizations) ?? AppLocalizations(const Locale('en'));
 
-  String t(String key) => _strings[locale.languageCode]?[key] ?? _strings['en']![key] ?? key;
+  String t(String key) {
+    final code = locale.languageCode;
+    return RemoteL10n.text(code, key) ?? _strings[code]?[key] ?? RemoteL10n.text('en', key) ?? _strings['en']![key] ?? key;
+  }
 
   static const Map<String, Map<String, String>> _strings = {
     'en': _en,
     'ar': _ar,
     'hi': _hi,
   };
+
+  /// The built-in English texts (the key list the admin "Rider App" translation editor offers).
+  static Map<String, String> get englishTexts => _en;
 }
 
 class _Delegate extends LocalizationsDelegate<AppLocalizations> {
-  const _Delegate();
+  final int version;
+  const _Delegate(this.version);
   @override
-  bool isSupported(Locale locale) => ['en', 'ar', 'hi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => true;
   @override
-  Future<AppLocalizations> load(Locale locale) async => AppLocalizations.current = AppLocalizations(locale);
+  Future<AppLocalizations> load(Locale locale) {
+    RemoteL10n.loadTexts(locale.languageCode); // arrives later → RemoteL10n.version → reload
+    return SynchronousFuture(AppLocalizations.current = AppLocalizations(locale));
+  }
+
   @override
-  bool shouldReload(covariant LocalizationsDelegate<AppLocalizations> old) => false;
+  bool shouldReload(_Delegate old) => old.version != version;
+}
+
+/// English Material texts for languages Flutter has no Material translations for.
+class _FallbackMaterialDelegate extends LocalizationsDelegate<MaterialLocalizations> {
+  const _FallbackMaterialDelegate();
+  @override
+  bool isSupported(Locale locale) => !GlobalMaterialLocalizations.delegate.isSupported(locale);
+  @override
+  Future<MaterialLocalizations> load(Locale locale) => GlobalMaterialLocalizations.delegate.load(const Locale('en'));
+  @override
+  bool shouldReload(_FallbackMaterialDelegate old) => false;
+}
+
+class _FallbackCupertinoDelegate extends LocalizationsDelegate<CupertinoLocalizations> {
+  const _FallbackCupertinoDelegate();
+  @override
+  bool isSupported(Locale locale) => !GlobalCupertinoLocalizations.delegate.isSupported(locale);
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) => GlobalCupertinoLocalizations.delegate.load(const Locale('en'));
+  @override
+  bool shouldReload(_FallbackCupertinoDelegate old) => false;
+}
+
+/// Text direction for languages Flutter does not ship (from the admin "RTL" flag).
+class _FallbackWidgetsDelegate extends LocalizationsDelegate<WidgetsLocalizations> {
+  const _FallbackWidgetsDelegate();
+  @override
+  bool isSupported(Locale locale) => !GlobalWidgetsLocalizations.delegate.isSupported(locale);
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      SynchronousFuture(AppLocalizations.rtlOf(locale.languageCode) ? const _RtlWidgetsLocalizations() : const DefaultWidgetsLocalizations());
+  @override
+  bool shouldReload(_FallbackWidgetsDelegate old) => false;
+}
+
+class _RtlWidgetsLocalizations extends DefaultWidgetsLocalizations {
+  const _RtlWidgetsLocalizations();
+  @override
+  TextDirection get textDirection => TextDirection.rtl;
 }
 
 extension L10nX on BuildContext {

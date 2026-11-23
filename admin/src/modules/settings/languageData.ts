@@ -1,4 +1,17 @@
 // Language constants — port of Admin/LanguageController (PLATFORMS, SUPPORTED, RTL, starterKeys).
+import websiteStrings from './websiteStrings.json';
+import customerAppStrings from './customerAppStrings.json';
+import deliveryAppStrings from './deliveryAppStrings.json';
+
+/**
+ * The real English texts of the website and the two apps (synced from their source by scripts/sync-web-strings.mjs
+ * and scripts/sync-app-strings.mjs). The website and apps load translations/{code}_{platform} and use these keys.
+ */
+export const PLATFORM_STRINGS: Record<string, Record<string, string>> = {
+  website: websiteStrings as Record<string, string>,
+  customer_app: customerAppStrings as Record<string, string>,
+  delivery_app: deliveryAppStrings as Record<string, string>,
+};
 export const PLATFORMS: Record<string, [string, string]> = {
   customer_app: ['Customer App', 'Edit Customer App'],
   delivery_app: ['Rider App', 'Edit Delivery Boy App'],
@@ -16,6 +29,8 @@ export const SUPPORTED: Record<string, string> = {
 export const RTL = ['ar', 'ur', 'fa', 'he'];
 
 export function starterKeys(platform: string): Record<string, string> {
+  // Website and apps: their exact English texts (see PLATFORM_STRINGS)
+  if (PLATFORM_STRINGS[platform]) return { ...PLATFORM_STRINGS[platform] };
   const common: Record<string, string> = {
     app_name: 'QwikMart', login: 'Login', logout: 'Logout', register: 'Register', email: 'Email', phone: 'Phone Number',
     password: 'Password', otp: 'OTP', send_otp: 'Send OTP', verify: 'Verify', submit: 'Submit', save: 'Save',

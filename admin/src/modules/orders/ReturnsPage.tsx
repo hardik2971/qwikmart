@@ -6,7 +6,7 @@ import type { QueryConstraint } from 'firebase/firestore';
 import { fetchByIds, useStores, useZones, where } from '@/lib/firestore';
 import { usePanel } from '@/lib/panel';
 import { useAuth } from '@/lib/auth';
-import { fmtDate, money } from '@/lib/format';
+import { fmtDate, moneyIn } from '@/lib/format';
 import type { ReturnRequest, UserDoc } from '@/lib/types';
 import { DataTable, opts, type FilterDef } from '@/components/ui/DataTable';
 import { Forbidden, PageHeader, RowActions, StatusPill } from '@/components/ui';
@@ -67,7 +67,7 @@ export default function ReturnsPage() {
           { key: 'name', header: 'Name', render: (r) => names[r.user_id] || '-' },
           { key: 'item_name', header: 'Product Name', render: (r) => <div className="max-w-[200px] truncate" title={r.item_name}>{r.item_name || '-'}</div> },
           { key: 'qty', header: 'Quantity', sort: 'qty', render: (r) => r.qty },
-          { key: 'refund_amount', header: 'Total', sort: 'refund_amount', render: (r) => <span className="whitespace-nowrap font-medium">{money(r.refund_amount)}</span> },
+          { key: 'refund_amount', header: 'Total', sort: 'refund_amount', render: (r) => <span className="whitespace-nowrap font-medium">{moneyIn(r.refund_amount, stores.find((s) => s.id === r.store_id)?.country_id)}</span> },
           { key: 'status', header: 'Status', sort: 'status', render: (r) => <StatusPill status={r.status} label={RETURN_STATUSES[r.status]} /> },
           { key: 'reason', header: 'Return Reason', render: (r) => <div className="max-w-[200px] truncate" title={r.reason}>{r.reason || '-'}</div> },
           {

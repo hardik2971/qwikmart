@@ -1,12 +1,15 @@
 /** Wallet callables: walletRecharge, verifyWalletRecharge, walletWithdraw. */
-import { authed, db, invalid, notFound, now, numIn, precondition, publicSettings, str } from '../shared/firebase';
+import { authed, countryLocale, db, invalid, notFound, now, numIn, precondition, publicSettings, str } from '../shared/firebase';
 import type { UserDoc, WalletRechargeDoc } from '../shared/types';
 import { formatMoney, money, num } from '../shared/util';
 import { createPayment, isMethodEnabled, isOnlineMethod, verifyPayment } from '../payments/gateways';
 import { WalletLedger } from '../services/wallet';
 
-export const walletRecharge = authed<{ amount?: number; gateway?: string; return_url?: string }>(async (d, ctx) => {
+export const walletRecharge = authed<{ amount?: number; gateway?: string; return_url?: string; country_id?: string }>(async (d, ctx) => {
   const s = await publicSettings();
+  // charge in the customer's country currency (the country the website / app is set to; default country otherwise)
+  const countryId = str(d.country_id, 'country_id', { max: 64 }) || s.default_country_id || null;
+  const loc = await countryLocale(countryId, s);
   const min = num(s.wallet?.min_recharge, 100);
   const max = num(s.wallet?.max_recharge, 10000);
   const amount = money(numIn(d.amount, 'amount', { required: true, min, max }));
@@ -17,12 +20,13 @@ export const walletRecharge = authed<{ amount?: number; gateway?: string; return
   const ref = db.collection('wallet_recharges').doc();
   const reference = `WR-${ref.id.slice(0, 10).toUpperCase()}`;
   const payload = await createPayment(gateway, {
-    amount, currency: s.currency_code ?? 'INR', reference, description: 'Wallet recharge',
+    amount, currency: loc.currency_code, reference, description: 'Wallet recharge',
     customer: { name: user!.name, email: user!.email ?? null, phone: user!.phone ?? null },
     return_url: str(d.return_url, 'return_url', { max: 500 }) || null, metadata: { user_id: ctx.uid, type: 'wallet' },
   });
   const doc: WalletRechargeDoc & { reference: string } = {
     user_id: ctx.uid, amount, method: gateway, gateway_order_id: payload.gateway_order_id ?? null, status: 'pending', created_at: now(), reference,
+    country_id: countryId, currency: loc.currency_code, currency_symbol: loc.currency_symbol,
   } as never;
   await ref.set(doc);
   return { ...payload, recharge_id: ref.id };
@@ -54,7 +58,7 @@ export const verifyWalletRecharge = authed<Record<string, unknown>>(async (d, ct
     tx.update(ref, { status: 'completed', transaction_id: result.transaction_id ?? null, updated_at: now() });
     return bal;
   });
-  const sym = (await publicSettings()).currency_symbol ?? '₹';
+  const sym = String((pending as { currency_symbol?: string }).currency_symbol || (await publicSettings()).currency_symbol || '₹');
   return { balance, message: `${formatMoney(pending.amount, sym)} added to your wallet` };
 });
 

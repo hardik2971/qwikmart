@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/config.dart';
@@ -17,21 +16,25 @@ class QwikMartApp extends ConsumerWidget {
     final locale = ref.watch(sessionProvider.select((s) => s.locale));
     final themeMode = ref.watch(sessionProvider.select((s) => s.themeMode));
 
-    return MaterialApp.router(
-      title: AppConfig.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: themeMode,
-      locale: Locale(locale),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      routerConfig: router,
+    // Rebuilds when the admin languages / texts arrive (RemoteL10n), so new texts show without a restart.
+    return ValueListenableBuilder<int>(
+      valueListenable: RemoteL10n.version,
+      builder: (context, version, _) {
+        // a language switched off in the admin panel → the admin's default language
+        final admin = RemoteL10n.languages;
+        final code = admin.isEmpty || admin.any((l) => l.code == locale) ? locale : admin.first.code;
+        return MaterialApp.router(
+          title: AppConfig.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: themeMode,
+          locale: Locale(code),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.delegates(version),
+          routerConfig: router,
+        );
+      },
     );
   }
 }

@@ -2,7 +2,7 @@
 import { actorLabel, assertScope, PanelActor, requirePanel } from '../shared/access';
 import { auth, authed, Ctx, db, denied, FieldValue, invalid, logger, notFound, now, numIn, oneOf, precondition, str, Timestamp } from '../shared/firebase';
 import type { DeliveryBoyDoc, HomeLayoutDoc, HomeLayoutDraftDoc, Mode, OrderDoc, OrderStatus, ReturnRequestDoc, ReturnStatus, UserDoc, UserType } from '../shared/types';
-import { chunk, money, num, searchKeywords, zonedParts } from '../shared/util';
+import { chunk, money, num, searchKeywords, zonedParts, zonedToUtc } from '../shared/util';
 import { assignDeliveryBoy as assignSvc, cancelOrder, publicOrder, timelineEntry, transitionOrder, updateReturn, withOtpAttempts } from '../services/orders';
 import { WalletLedger } from '../services/wallet';
 import { notifyUser, pushToTokens, sendEmail, smtpTransport } from '../services/notify';
@@ -10,7 +10,7 @@ import { hydrateSections, makeCtx } from '../services/home';
 import { uploadAndLink } from '../services/invoice';
 import { syncClaims, uniqueReferralCode } from './account';
 import { isOrderStatus, RETURN_STATUSES } from '../shared/status';
-import { clearCache, bucket } from '../shared/firebase';
+import { clearCache, bucket, countryLocale } from '../shared/firebase';
 
 /** Platform-level money / people actions are not available to store users (their owner role grants every permission). */
 function noStore(actor: PanelActor, message = 'Only the admin panel can perform this action.') {
@@ -655,13 +655,18 @@ export const bulkImportProducts = authed<{ csv_path?: string }>(async (d, ctx) =
 export const exportReport = authed<{ type?: string; from?: string; to?: string; filters?: Record<string, unknown> }>(async (d, ctx) => {
   const actor = await requirePanel(ctx, 'report.view');
   const type = oneOf(d.type, 'type', ['orders', 'sales', 'products', 'customers', 'returns'] as const);
-  const from = str(d.from, 'from', { max: 10 }) || zonedParts(new Date(Date.now() - 30 * 86400_000)).date;
-  const to = str(d.to, 'to', { max: 10 }) || zonedParts().date;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) invalid('Dates must be in YYYY-MM-DD format.');
-  const fromTs = Timestamp.fromDate(new Date(`${from}T00:00:00+05:30`));
-  const toTs = Timestamp.fromDate(new Date(`${to}T23:59:59+05:30`));
   const f = d.filters ?? {};
   const storeId = actor.kind === 'store' ? actor.storeId : (f.store_id ? String(f.store_id) : null);
+  // report days run midnight-to-midnight in the country's time zone: the filtered country, else the store's country,
+  // else settings/public.timezone (default Asia/Kolkata)
+  let reportCountry = f.country_id ? String(f.country_id) : null;
+  if (!reportCountry && storeId) reportCountry = ((await db.doc(`stores/${storeId}`).get()).get('country_id') as string | undefined) ?? null;
+  const tz = (await countryLocale(reportCountry)).timezone;
+  const from = str(d.from, 'from', { max: 10 }) || zonedParts(new Date(Date.now() - 30 * 86400_000), tz).date;
+  const to = str(d.to, 'to', { max: 10 }) || zonedParts(new Date(), tz).date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) invalid('Dates must be in YYYY-MM-DD format.');
+  const fromTs = Timestamp.fromDate(zonedToUtc(from, '00:00:00', tz));
+  const toTs = Timestamp.fromDate(zonedToUtc(to, '23:59:59', tz));
   let rows: unknown[][] = [];
   if (type === 'orders') {
     let q = db.collection('orders').where('created_at', '>=', fromTs).where('created_at', '<=', toTs);

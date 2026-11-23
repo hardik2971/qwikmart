@@ -9,7 +9,7 @@ import { Camera, KeyRound, Trash2 } from 'lucide-react';
 import { api, isUsingMock } from '@/lib/api';
 import { changePassword, clearSession, hasPasswordLogin } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
-import { LANGUAGES } from '@/lib/i18n';
+import { useLanguages } from '@/lib/i18n';
 import { useCurrency, useIsAuthed, useMounted } from '@/hooks';
 import { useAuthStore, useUiStore, type Lang } from '@/store';
 import AccountShell from '@/components/account/AccountShell';
@@ -78,6 +78,7 @@ export default function ProfilePage() {
   const setUser = useAuthStore((s) => s.setUser);
   const lang = useUiStore((s) => s.language);
   const setLang = useUiStore((s) => s.setLanguage);
+  const languages = useLanguages();
   const q = useQuery({ queryKey: ['profile'], queryFn: api.profile, enabled: authed });
   const [form, setForm] = useState({ name: '', email: '', phone: '' });
 
@@ -198,7 +199,7 @@ export default function ProfilePage() {
             <div>
               <label className="label">Language</label>
               <select className="input" value={mounted ? lang : 'en'} onChange={(e) => setLang(e.target.value as Lang)}>
-                {LANGUAGES.map((l) => (
+                {languages.map((l) => (
                   <option key={l.code} value={l.code}>
                     {l.name} {l.rtl ? '(RTL)' : ''}
                   </option>

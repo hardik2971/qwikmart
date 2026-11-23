@@ -5,7 +5,7 @@ import { db } from './firebase';
 import { useAuth, type Panel } from './auth';
 import type { Country, Language, PublicSettings } from './types';
 import { setReadPolicy, useCountries, useLanguages } from './firestore';
-import { setCurrencySymbol } from './format';
+import { setCountrySymbols, setCurrencySymbol } from './format';
 
 export interface PanelCtx {
   panel: Panel;
@@ -96,6 +96,8 @@ export function PanelProvider({ panel, children }: { panel: Panel; children: Rea
   useEffect(() => {
     const def = country || countries.find((c) => c.id === settings.default_country_id) || countries.find((c) => c.is_default);
     setCurrencySymbol(def?.currency_symbol || '₹');
+    // per-record currency: an order or return always shows its own country's symbol, also in "All countries"
+    setCountrySymbols(Object.fromEntries(countries.filter((c) => c.currency_symbol).map((c) => [c.id, c.currency_symbol as string])));
   }, [country, countries, settings.default_country_id]);
 
   const base = `/${panel}`;

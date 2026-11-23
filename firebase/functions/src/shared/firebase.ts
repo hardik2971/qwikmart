@@ -195,6 +195,31 @@ export function tzOf(s: PublicSettings): string {
   return s.timezone || 'Asia/Kolkata';
 }
 
+/** Valid IANA time zone? (Intl throws a RangeError for unknown zones.) */
+function validTz(tz: unknown): tz is string {
+  if (typeof tz !== 'string' || !tz.trim()) return false;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch { return false; }
+}
+
+export interface CountryLocale { timezone: string; currency_code: string; currency_symbol: string }
+
+/**
+ * Time zone and currency of a country (countries/{id}), falling back to settings/public and then IST / INR.
+ * Used for surge and promo time windows, report day boundaries, stats buckets, order e-mails and gateway currency.
+ */
+export async function countryLocale(countryId: string | null | undefined, settings?: PublicSettings): Promise<CountryLocale> {
+  const s = settings ?? (await publicSettings());
+  const c = countryId
+    ? await cached(`countries/${countryId}`, SETTINGS_TTL, async () => (await db.doc(`countries/${countryId}`).get()).data() ?? null)
+    : null;
+  const tz = validTz(c?.timezone) ? String(c!.timezone) : tzOf(s);
+  return {
+    timezone: tz,
+    currency_code: String(c?.currency_code || s.currency_code || 'INR').toUpperCase(),
+    currency_symbol: String(c?.currency_symbol || s.currency_symbol || '₹'),
+  };
+}
+
 /* ------------------------------------------------------------------ sequences */
 /** Next value of counters/{name} inside a transaction (read happens immediately — call before any write). */
 export async function nextSequence(tx: Transaction, name: string): Promise<{ value: number; commit: () => void }> {

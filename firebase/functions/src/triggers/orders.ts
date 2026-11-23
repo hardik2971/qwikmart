@@ -1,6 +1,6 @@
 /** onOrderWritten: stats_daily (all/store/zone), counters, notifications, delivered side-effects. */
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
-import { db, FieldValue, logger, now, publicSettings, REGION, Timestamp } from '../shared/firebase';
+import { countryLocale, db, FieldValue, logger, now, publicSettings, REGION, Timestamp } from '../shared/firebase';
 import type { DeliveryBoyDoc, OrderDoc, OrderStatus, ReferralDoc } from '../shared/types';
 import { NON_REVENUE_STATUSES, statusLabel, statusMessage } from '../shared/status';
 import { formatMoney, money, num, zonedParts } from '../shared/util';
@@ -259,9 +259,12 @@ export const onOrderWritten = onDocumentWritten({ document: 'orders/{orderId}', 
   const after = event.data?.after.exists ? (event.data.after.data() as OrderDoc) : null;
   const orderId = event.params.orderId;
   const settings = await publicSettings();
-  const sym = settings.currency_symbol ?? '₹';
+  // the order's country decides the currency in messages and the local day/hour of its stats_daily bucket
+  // (countries/{id}.timezone, falling back to settings/public.timezone, then Asia/Kolkata)
+  const loc = await countryLocale((after ?? before)?.country_id ?? null, settings);
+  const sym = loc.currency_symbol;
   try {
-    await applyStats(before, after, 'Asia/Kolkata'); // binding rule §8: always IST buckets
+    await applyStats(before, after, loc.timezone);
   } catch (e) {
     logger.error('stats update failed', { orderId, error: String(e) });
   }

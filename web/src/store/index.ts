@@ -154,7 +154,8 @@ export const useCartStore = create<CartState>()(
 
 /* ---------------- UI ---------------- */
 
-export type Lang = 'en' | 'ar' | 'hi';
+/** Language code: the built-in en / ar / hi, or any language added in Admin → Languages. */
+export type Lang = string;
 
 interface UiState {
   mode: Mode;

@@ -124,10 +124,10 @@ export default function CountriesPage() {
                 <Input label="Dial Code" required value={form.dial_code} onChange={(e) => set('dial_code', e.target.value)} placeholder="+91" />
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <Input label="Currency Code" required maxLength={3} value={form.currency_code} onChange={(e) => set('currency_code', e.target.value.toUpperCase())} placeholder="INR" />
+                <Input label="Currency Code" required maxLength={3} value={form.currency_code} onChange={(e) => set('currency_code', e.target.value.toUpperCase())} placeholder="INR" hint="Orders and wallet top-ups in this country are charged in this currency — your payment gateway must support it." />
                 <Input label="Currency Symbol" required value={form.currency_symbol} onChange={(e) => set('currency_symbol', e.target.value)} placeholder="₹" />
               </div>
-              <Select label="Timezone" required options={TIMEZONES.includes(form.timezone || 'UTC') ? TIMEZONES : [form.timezone as string, ...TIMEZONES]} value={form.timezone || 'UTC'} onChange={(e) => set('timezone', e.target.value)} />
+              <Select label="Timezone" required options={TIMEZONES.includes(form.timezone || 'UTC') ? TIMEZONES : [form.timezone as string, ...TIMEZONES]} value={form.timezone || 'UTC'} onChange={(e) => set('timezone', e.target.value)} hint="Used for this country's peak-hour surge and promo time windows, report days and daily sales stats." />
               <Select label="Date Format" required options={FORMATS.some((f) => f.value === form.date_format) ? FORMATS : [...FORMATS, { value: form.date_format as string, label: form.date_format as string }]} value={form.date_format || 'd M Y'} onChange={(e) => set('date_format', e.target.value)} />
               <Input label="Flag (emoji or image URL)" value={isImg(form.flag) ? '' : form.flag || ''} onChange={(e) => set('flag', e.target.value)} placeholder="🇮🇳" hint="Leave empty to use the emoji generated from the ISO code." />
               <ImageUpload label="Or upload a flag image" folder="catalog/flags" value={isImg(form.flag) ? form.flag : ''} onChange={(u) => set('flag', u)} hint="PNG/SVG/JPG up to 1MB" />

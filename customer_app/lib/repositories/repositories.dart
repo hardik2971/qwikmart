@@ -260,7 +260,8 @@ abstract class AccountRepository {
   Future<WalletData> wallet();
 
   /// Starts a gateway top-up; returns the payment payload (+ `recharge_id`).
-  Future<Map<String, dynamic>> rechargeWallet(double amount, String method);
+  /// [countryId]: the country the customer is shopping in; the top-up is charged in its currency.
+  Future<Map<String, dynamic>> rechargeWallet(double amount, String method, {String? countryId});
   Future<String> verifyRecharge(String rechargeId, Map<String, dynamic> payload);
   Future<String> withdraw(double amount, String message);
 

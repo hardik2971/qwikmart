@@ -3,7 +3,7 @@
 import { Phone, Globe } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { LANGUAGES, useT } from '@/lib/i18n';
+import { useLanguages, useT } from '@/lib/i18n';
 import { useMounted } from '@/hooks';
 import { useUiStore, type Lang } from '@/store';
 import { socialIcons } from '../icons';
@@ -18,6 +18,7 @@ export default function TopBar() {
   const mounted = useMounted();
   const lang = useUiStore((s) => s.language);
   const setLang = useUiStore((s) => s.setLanguage);
+  const languages = useLanguages();
   const links = settings?.social_links || {};
 
   return (
@@ -50,7 +51,7 @@ export default function TopBar() {
               className="cursor-pointer bg-transparent font-medium text-white/85 outline-none"
               aria-label={t('language')}
             >
-              {LANGUAGES.map((l) => (
+              {languages.map((l) => (
                 <option key={l.code} value={l.code} className="text-black">
                   {l.name}
                 </option>

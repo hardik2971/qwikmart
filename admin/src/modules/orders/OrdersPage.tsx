@@ -11,7 +11,7 @@ import { useStores, useZones } from '@/lib/firestore';
 import { usePanel } from '@/lib/panel';
 import { useAuth } from '@/lib/auth';
 import { verifyPickupOtp } from '@/lib/callables';
-import { fmtDateTime, money, num } from '@/lib/format';
+import { fmtDateTime, moneyIn, num } from '@/lib/format';
 import type { Order } from '@/lib/types';
 import { DataTable, opts, type FilterDef } from '@/components/ui/DataTable';
 import { Forbidden, PageHeader, RowActions, StatCard, StatusPill } from '@/components/ui';
@@ -170,7 +170,7 @@ export function OrdersList({ selfPickup = false }: { selfPickup?: boolean }) {
               </span>
             ),
           },
-          { key: 'amount', header: 'Amount', sort: dateActive ? undefined : 'totals.total', render: (o) => <span className="font-semibold text-navy dark:text-white whitespace-nowrap">{money(o.totals?.total)}</span> },
+          { key: 'amount', header: 'Amount', sort: dateActive ? undefined : 'totals.total', render: (o) => <span className="font-semibold text-navy dark:text-white whitespace-nowrap">{moneyIn(o.totals?.total, o.country_id)}</span> },
           { key: 'status', header: 'Status', render: (o) => <StatusPill status={o.status} label={orderStatusLabel(o.status)} /> },
           {
             key: 'actions', header: 'Actions', align: 'right',
@@ -216,7 +216,7 @@ export function VerifyPickupModal({ order, onClose, onDone }: { order: Order | n
         <form onSubmit={submit} className="p-5 space-y-4">
           <div className="rounded-xl bg-primary-50 dark:bg-dark-line p-4 text-sm">
             <div className="font-bold text-navy dark:text-white">{order.order_number}</div>
-            <div className="text-muted">{order.customer?.name || 'Guest'} · {money(order.totals?.total)}</div>
+            <div className="text-muted">{order.customer?.name || 'Guest'} · {moneyIn(order.totals?.total, order.country_id)}</div>
           </div>
           <div>
             <label className="label">Customer OTP</label>

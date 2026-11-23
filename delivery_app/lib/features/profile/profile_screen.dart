@@ -218,28 +218,34 @@ class ProfileScreen extends ConsumerWidget {
 
   void _languageSheet(BuildContext context, WidgetRef ref) {
     final current = ref.read(localeProvider).languageCode;
+    // admin-managed languages (Admin → Languages), else the built-in three; scrolls when the list is long
+    final options = AppLocalizations.options;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final e in AppLocalizations.languageNames.entries)
-              ListTile(
-                title: Text(e.value),
-                subtitle: Text(e.key.toUpperCase()),
-                trailing: current == e.key
-                    ? const Icon(
-                        Icons.check_circle_rounded,
-                        color: AppColors.primary,
-                      )
-                    : null,
-                onTap: () {
-                  ref.read(localeProvider.notifier).set(e.key);
-                  Navigator.pop(ctx);
-                },
-              ),
-          ],
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.7),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final o in options)
+                ListTile(
+                  title: Text(o.name),
+                  subtitle: Text(o.rtl ? '${o.code.toUpperCase()} · RTL' : o.code.toUpperCase()),
+                  trailing: current == o.code
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: AppColors.primary,
+                        )
+                      : null,
+                  onTap: () {
+                    ref.read(localeProvider.notifier).set(o.code);
+                    Navigator.pop(ctx);
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );

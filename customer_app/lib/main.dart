@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/auth_service.dart';
 import 'core/config.dart';
+import 'core/l10n/remote_l10n.dart';
 import 'core/push.dart';
 import 'core/theme.dart';
 import 'providers/providers.dart';
@@ -35,6 +36,9 @@ Future<void> _startApp() async {
   AuthSync(container).start();
 
   runApp(UncontrolledProviderScope(container: container, child: const QwikMartApp()));
+
+  // Languages and texts managed in the admin panel (falls back to the bundled texts until / unless they load).
+  unawaited(RemoteL10n.init());
 
   // Push / local notifications are optional: failures are logged, never fatal.
   unawaited(PushService.init());

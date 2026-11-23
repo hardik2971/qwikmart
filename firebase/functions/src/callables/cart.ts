@@ -1,5 +1,5 @@
 /** cartSummary, listCoupons, mergeGuestCart. */
-import { auth, authed, db, hotOpts, notFound, now, oneOf, precondition, publicSettings, str, tzOf } from '../shared/firebase';
+import { auth, authed, countryLocale, db, hotOpts, notFound, now, oneOf, precondition, publicSettings, str } from '../shared/firebase';
 import type { CartLineDoc, CouponListItem, Mode, PromoCodeDoc } from '../shared/types';
 import { pick } from '../shared/util';
 import { cartSummary } from '../services/cart';
@@ -32,6 +32,8 @@ export const listCoupons = authed<SummaryInput>(async (data, ctx) => {
   const args = summaryArgs(ctx.uid, { ...data, promo_code: undefined });
   const { summary, internal } = await cartSummary(args);
   const settings = await publicSettings();
+  // promo time windows and amounts in messages follow the zone's country
+  const loc = await countryLocale(internal.zone?.country_id ?? null, settings);
   const snap = await db.collection('promo_codes').where('status', 'in', ['active', true]).get();
   const nowD = new Date();
   const user = internal.user && !(internal.user as unknown as { is_anonymous?: boolean }).is_anonymous ? internal.user : null;
@@ -53,7 +55,7 @@ export const listCoupons = authed<SummaryInput>(async (data, ctx) => {
       const facts = user ? await promoUserFacts(ctx.uid, p.id) : null;
       const r = evaluatePromo(p, facts, {
         items: promoLines, subtotal: summary.subtotal, delivery_charge: summary.delivery_charge, zone_id: summary.zone_id,
-        country_id: internal.zone?.country_id ?? null, mode: args.mode, platform: args.platform, tz: tzOf(settings), currencySymbol: settings.currency_symbol ?? '₹',
+        country_id: internal.zone?.country_id ?? null, mode: args.mode, platform: args.platform, tz: loc.timezone, currencySymbol: loc.currency_symbol,
       });
       applicable = true;
       discount = r.discount;

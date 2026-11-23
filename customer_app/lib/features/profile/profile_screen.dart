@@ -126,21 +126,32 @@ class ProfileScreen extends ConsumerWidget {
 
   Future<void> _language(BuildContext context, WidgetRef ref) async {
     final current = ref.read(sessionProvider).locale;
+    // admin-managed languages (Admin → Languages), else the built-in three; scrolls when the list is long
+    final options = AppLocalizations.options;
     final code = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(ctx.tr('language'), style: ctx.text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          for (final e in AppLocalizations.languages.entries)
-            ListTile(
-              title: Text(e.value, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text(e.key.toUpperCase()),
-              trailing: e.key == current ? const Icon(Icons.check_circle_rounded, color: AppColors.primary) : null,
-              onTap: () => Navigator.pop(ctx, e.key),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.7),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(height: 12),
+            Text(ctx.tr('language'), style: ctx.text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            Flexible(
+              child: ListView(shrinkWrap: true, children: [
+                for (final o in options)
+                  ListTile(
+                    title: Text(o.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(o.rtl ? '${o.code.toUpperCase()} · RTL' : o.code.toUpperCase()),
+                    trailing: o.code == current ? const Icon(Icons.check_circle_rounded, color: AppColors.primary) : null,
+                    onTap: () => Navigator.pop(ctx, o.code),
+                  ),
+              ]),
             ),
-          const SizedBox(height: 8),
-        ]),
+            const SizedBox(height: 8),
+          ]),
+        ),
       ),
     );
     if (code != null) ref.read(sessionProvider.notifier).setLocale(code);

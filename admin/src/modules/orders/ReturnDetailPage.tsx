@@ -9,7 +9,7 @@ import { useDocQ, useLiveDoc, useStores } from '@/lib/firestore';
 import { usePanel } from '@/lib/panel';
 import { useAuth } from '@/lib/auth';
 import { deleteReturn, processReturn } from '@/lib/callables';
-import { fmtDate, fmtDateTime, imgUrl, money } from '@/lib/format';
+import { fmtDate, fmtDateTime, imgUrl, money, moneyIn } from '@/lib/format';
 import type { DeliveryBoy, Order, ReturnRequest, UserDoc } from '@/lib/types';
 import { Card, Empty, Forbidden, Loading, PageHeader, StatusPill, cx } from '@/components/ui';
 import { useConfirm } from '@/components/ui/confirm';
@@ -33,6 +33,8 @@ export default function ReturnDetailPage() {
   const { data: rider } = useDocQ<DeliveryBoy>('delivery_boys', rr?.delivery_boy_id);
   const { data: riderUser } = useDocQ<UserDoc>('users', rr?.delivery_boy_id && rider && !rider.name ? rr.delivery_boy_id : null);
   const { data: stores = [] } = useStores();
+  // refunds are in the order's country currency
+  const returnCountry = order?.country_id ?? stores.find((s) => s.id === rr?.store_id)?.country_id ?? null;
   const canUpdate = can('return.update');
   const showAssign = !!rr && ['approved', 'pickup_assigned'].includes(rr.status) && canUpdate;
   const { data: riders = [], isLoading: ridersLoading } = useZoneRiders(order?.zone_id, showAssign);
@@ -84,8 +86,8 @@ export default function ReturnDetailPage() {
   };
   const refund = async () => {
     const amt = num(refundAmt);
-    if (!(await confirm({ title: 'Complete refund for this return?', message: `Refund ${money(amt ?? suggested)} via ${method === 'original' ? 'the original payment method' : 'the customer wallet'}.`, confirmText: 'Refund & Complete' }))) return;
-    await run('refund', { return_id: rr.id, action: 'refund_completed', refund_amount: amt, refund_method: method }, `Refund of ${money(amt ?? suggested)} completed.`);
+    if (!(await confirm({ title: 'Complete refund for this return?', message: `Refund ${moneyIn(amt ?? suggested, returnCountry)} via ${method === 'original' ? 'the original payment method' : 'the customer wallet'}.`, confirmText: 'Refund & Complete' }))) return;
+    await run('refund', { return_id: rr.id, action: 'refund_completed', refund_amount: amt, refund_method: method }, `Refund of ${moneyIn(amt ?? suggested, returnCountry)} completed.`);
   };
   const remove = async () => {
     if (!(await confirm({ title: 'Delete this return request?', message: 'The order item becomes eligible again. This cannot be undone.', danger: true, confirmText: 'Delete' }))) return;
@@ -144,10 +146,10 @@ export default function ReturnDetailPage() {
                 <div className="font-bold text-navy dark:text-white">{item?.name || rr.item_name || 'Item removed'}</div>
                 <div className="text-sm text-muted">{item?.variant_name}</div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3 text-sm">
-                  <div><div className="text-muted text-xs">Unit Price</div><div className="font-semibold">{money(unit)}</div></div>
+                  <div><div className="text-muted text-xs">Unit Price</div><div className="font-semibold">{moneyIn(unit, returnCountry)}</div></div>
                   <div><div className="text-muted text-xs">Ordered Qty</div><div className="font-semibold">{item?.qty ?? '-'}</div></div>
                   <div><div className="text-muted text-xs">Return Qty</div><div className="font-semibold">{rr.qty}</div></div>
-                  <div><div className="text-muted text-xs">Refund</div><div className="font-semibold text-primary">{money(rr.refund_amount)}</div></div>
+                  <div><div className="text-muted text-xs">Refund</div><div className="font-semibold text-primary">{moneyIn(rr.refund_amount, returnCountry)}</div></div>
                 </div>
               </div>
             </div>
