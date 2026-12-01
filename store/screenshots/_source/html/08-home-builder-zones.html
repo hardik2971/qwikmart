@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><title>08-home-builder-zones</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root{--blue:#1450E0;--blue2:#1E90FF;--navy:#06143F;--orange:#FF7A00;--orange2:#FFB000}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1200px;overflow:hidden}
+body{font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;position:relative;-webkit-font-smoothing:antialiased}
+.dark{background:radial-gradient(1100px 900px at 82% 35%,#1E90FF38,transparent 62%),radial-gradient(800px 600px at 0% 100%,#FF7A0026,transparent 60%),linear-gradient(140deg,#040d2e 0%,#0a1f66 55%,#1240b8 100%);color:#fff}
+.light{background:radial-gradient(1000px 800px at 88% 25%,#d6e4ff,transparent 62%),radial-gradient(700px 520px at 6% 98%,#ffe9d4,transparent 60%),linear-gradient(160deg,#ffffff 0%,#f1f6ff 100%);color:#0a1a45}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(currentColor 1px,transparent 1px),linear-gradient(90deg,currentColor 1px,transparent 1px);background-size:64px 64px;opacity:.035;pointer-events:none;-webkit-mask-image:radial-gradient(1200px 900px at 70% 50%,#000,transparent 75%)}
+.text{position:absolute;left:110px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center;z-index:10}
+.logo{align-self:flex-start;margin-bottom:34px}
+.logo img{height:46px;display:block}
+.dark .logo{background:#fff;border-radius:16px;padding:12px 18px;box-shadow:0 12px 30px #00000033}
+.eyebrow{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:8px 16px;border-radius:99px;margin-bottom:22px}
+.dark .eyebrow{background:#ffffff12;color:#FFB15C;border:1px solid #FFB15C55}
+.light .eyebrow{background:#1450E00f;color:var(--blue);border:1px solid #1450E02e}
+h1{font-size:64px;line-height:1.06;font-weight:800;letter-spacing:-.03em}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--orange2),var(--orange) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:21px;line-height:1.55;margin-top:22px;max-width:600px}
+.dark .sub{color:#dbe6ffd0}.light .sub{color:#46557a}
+.feats{list-style:none;margin-top:34px;display:grid;gap:16px}
+.feats li{display:flex;gap:16px;align-items:flex-start}
+.feats .ic{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.dark .feats .ic{background:#ffffff10;color:#FFB15C;border:1px solid #ffffff22}
+.light .feats .ic{background:#fff;color:var(--blue);box-shadow:0 6px 18px #1450E01f}
+.feats b{display:block;font-size:20px;font-weight:700;margin-top:2px}
+.feats small{display:block;font-size:16px;line-height:1.45;margin-top:3px}
+.dark .feats small{color:#c3d3fbb8}.light .feats small{color:#5a6888}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.chips span{font-size:16px;font-weight:700;padding:9px 16px;border-radius:12px}
+.dark .chips span{background:#ffffff10;border:1px solid #ffffff26;color:#eef3ff}
+.light .chips span{background:#fff;border:1px solid #1450E022;color:#0a1a45;box-shadow:0 4px 12px #1450E012}
+.stage{position:absolute;inset:0;z-index:2}
+.glow{position:absolute;border-radius:50%;filter:blur(10px);z-index:0}
+.phone{position:absolute;filter:drop-shadow(0 46px 50px #02081f59) drop-shadow(0 10px 16px #02081f33)}
+.rawphone{position:absolute;background:#0b1220;border-radius:46px;padding:12px;box-shadow:0 46px 60px #02081f59,0 10px 16px #02081f33}
+.rawphone img{width:100%;display:block;border-radius:36px}
+.browser{position:absolute;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 40px 80px #02081f52,0 10px 20px #02081f26;border:1px solid #0a1a4522}
+.browser .bar{height:42px;background:#f2f5fb;border-bottom:1px solid #dfe5f1;display:flex;align-items:center;gap:8px;padding:0 16px}
+.browser .bar i{width:12px;height:12px;border-radius:50%}
+.browser .bar i:nth-child(1){background:#ff5f57}.browser .bar i:nth-child(2){background:#febc2e}.browser .bar i:nth-child(3){background:#28c840}
+.browser .bar span{margin-left:18px;flex:1;max-width:420px;background:#fff;border:1px solid #dfe5f1;border-radius:8px;font-size:14px;color:#5a6888;padding:5px 12px}
+.browser .view{position:absolute;top:42px;left:0;right:0;bottom:0;overflow:hidden}
+.browser .view img{width:100%;display:block}
+.float{position:absolute;filter:drop-shadow(0 24px 34px #02081f38)}
+.badge{position:absolute;z-index:20;display:flex;align-items:center;gap:12px;background:#fff;color:#0a1a45;border-radius:18px;padding:14px 20px;box-shadow:0 24px 50px #02081f40;font-size:17px;font-weight:700}
+.badge .bi{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#FFB000,#FF7A00);color:#fff;display:flex;align-items:center;justify-content:center}
+.badge small{display:block;font-size:13px;font-weight:600;color:#5a6888}
+.stats{position:absolute;left:110px;right:110px;bottom:56px;display:grid;grid-template-columns:repeat(6,1fr);gap:16px;z-index:10}
+.stats div{background:#ffffff0e;border:1px solid #ffffff22;border-radius:18px;padding:18px 20px;backdrop-filter:blur(8px)}
+.stats b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;background:linear-gradient(90deg,#FFB000,#FF7A00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font-size:15px;color:#dbe6ffd9;font-weight:600}
+.grid3{position:absolute;right:110px;width:1000px;display:grid;grid-template-columns:repeat(2,1fr);gap:22px;z-index:10}
+.mcard{background:#ffffff0c;border:1px solid #ffffff22;border-radius:22px;padding:26px 28px}
+.mcard h3{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:800;margin-bottom:10px}
+.mcard h3 .ic{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#FFB000,#FF7A00);color:#fff;display:flex;align-items:center;justify-content:center}
+.mcard p{font-size:16px;line-height:1.5;color:#dbe6ffcc}
+.mcard .chips{margin-top:14px;gap:8px}.mcard .chips span{font-size:14px;padding:6px 12px;border-radius:9px}
+</style></head>
+<body class="dark"><div class="grid-bg"></div>
+    <div class="text">
+  <div class="logo"><img src="file:///f:/DI_Local_Project/snapbuy/store/screenshots/_source/brand/logo-wordmark.png" alt="QwikMart"></div>
+  <div class="eyebrow">Home Builder &amp; zones</div><h1>Design the home screen, <em>per zone</em></h1><p class="sub">Drag-and-drop sections, preview on mobile, tablet and desktop, then publish to the app and website at once.</p><ul class="feats"><li><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span><div><b>Visual Home Builder</b><small>Banner sliders, category rows, product sliders, brands, grids</small></div></li><li><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><div><b>Draft, then publish</b><small>Prepare a festival layout and go live in one click</small></div></li><li><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><div><b>Zones drawn on a map</b><small>Delivery charges, free-delivery limit and per-km pricing</small></div></li><li><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><div><b>Peak-hour surge</b><small>An extra delivery fee in busy time slots, per zone</small></div></li></ul></div>
+    <div class="stage">
+      <div class="browser" style="width:900px;height:620px;left:920px;top:120px;z-index:1"><div class="bar"><i></i><i></i><i></i><span>admin.yourstore.com/admin/zones</span></div><div class="view"><img src="file:///f:/DI_Local_Project/snapbuy/store/images/screencapture-qwikmart-admin-web-app-admin-zones-2026-11-22-08_02_18.png"></div></div>
+      <img class="float" src="file:///f:/DI_Local_Project/snapbuy/store/images/Mumbai%20quick%20layout%20editor.png" style="width:400px;left:830px;top:420px;z-index:3">
+      <img class="float" src="file:///f:/DI_Local_Project/snapbuy/store/images/Live%20on%20web%20and%20app.png" style="width:420px;left:1300px;top:640px;z-index:4">
+      <img class="float" src="file:///f:/DI_Local_Project/snapbuy/store/images/Mumbai%20zone%20pricing.png" style="width:420px;left:1400px;top:800px;z-index:3">
+    </div></body></html>

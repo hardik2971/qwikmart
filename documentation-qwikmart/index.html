@@ -42,6 +42,9 @@
   .tip { background: var(--ok-50); border-color: #B5E2C6; }
   .warn { background: var(--warn-50); border-color: #F2D48A; }
   .stop { background: var(--bad-50); border-color: #F4B8B2; }
+  .platform-notice { border: 3px solid #D93025; background: var(--bad-50); border-radius: 12px; padding: 18px 22px; margin: 24px 0; }
+  .platform-notice h2 { margin: 0 0 8px; font-size: 22px; color: #B3261E; border: 0; padding: 0; }
+  .platform-notice p { margin: 6px 0; font-size: 15px; }
   .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; border-radius: 99px; padding: 2px 9px; margin-left: 6px; vertical-align: middle; }
   .t-easy { background: var(--ok-50); color: var(--ok); }
   .t-cmd { background: var(--brand-50); color: var(--brand); }
@@ -99,13 +102,25 @@
   <img class="logo" src="images/logo.png" alt="QwikMart">
   <h1>User Guide &amp; Installation Manual</h1>
   <p class="sub">Quick Commerce &amp; eCommerce platform: customer website, admin panel, store panel, customer app and delivery partner app, all running on Firebase.</p>
+  <div class="platform-notice" style="margin:0 0 20px">
+    <h2>⚠ The mobile apps are provided for Android only</h2>
+    <p>Included: customer website, admin / store / delivery web panels and two <b>Android</b> apps. iOS is <b>not</b> set up. Third-party services (Google Maps, SMS and payment gateways, etc.) involve additional costs not covered by the purchase price. <a href="#platforms">Details</a></p>
+  </div>
   <img class="hero" src="images/cover.jpg" alt="QwikMart customer app">
   <div class="meta">
-    <span><b>Guide version:</b> 1.0</span>
-    <span><b>Updated:</b> November 2026</span>
+    <span><b>Guide version:</b> 1.0.3</span>
+    <span><b>Updated:</b> December 2026</span>
     <span><b>Built with:</b> Firebase · Next.js · Flutter</span>
-    <span><b>Support:</b> <span class="ph">[your support email]</span></span>
+    <span><b>Platforms:</b> Android apps + Website (no iOS)</span>
+    <span><b>Support:</b> <a href="mailto:infidec5@gmail.com">infidec5@gmail.com</a></span>
   </div>
+</div>
+
+<!-- ============================================================ PLATFORM NOTICE -->
+<div class="platform-notice" id="platforms">
+  <h2>⚠ Mobile apps are provided for Android only</h2>
+  <p><b>QwikMart includes a customer website, the admin / store / delivery web panels and two Android apps.</b> The Flutter apps are set up, configured and tested for <b>Android only</b>. iOS is <b>not</b> set up: there is no iOS Firebase app, no <code>GoogleService-Info.plist</code> and no push notification certificates. Publishing on the Apple App Store requires a Mac, an Apple Developer account and additional developer work that is not part of this item.</p>
+  <p><b>Third-party costs:</b> external services such as Google Maps (QwikMart uses free OpenStreetMap maps; Google Maps is only billed if you switch to it), SMS gateways, payment gateways, e-mail (SMTP) providers, Google Gemini AI and Firebase itself (Blaze plan) are billed by their providers. These additional costs are <b>not covered by the purchase price</b>.</p>
 </div>
 
 <!-- ============================================================ CONTENTS -->
@@ -125,6 +140,7 @@
     <li><a href="#step7">Step 7: Set up your business in the admin panel</a></li>
     <li><a href="#step8">Step 8: Brand &amp; publish the mobile apps</a></li>
     <li><a href="#daily">Running your business day to day</a></li>
+    <li><a href="#languages">Languages &amp; translations</a></li>
     <li><a href="#costs">Costs, security &amp; maintenance</a></li>
     <li><a href="#trouble">Troubleshooting</a></li>
     <li><a href="#appA">Appendix A: Explore the demo data on your computer</a></li>
@@ -179,11 +195,11 @@
   <p class="lead">These points affect how you plan your setup. Please read them before you start.</p>
 
   <div class="stop box"><b>1. You need your own Firebase project</b>
-  QwikMart runs entirely on Google Firebase. The download does <b>not</b> connect to the author's servers. You create your own Firebase project (free to create) and connect every part of QwikMart to it. The files still contain the author's Firebase settings, and Step 3 shows you how to replace them.</div>
+  QwikMart runs entirely on Google Firebase. The download does <b>not</b> connect to the author's servers. You create your own Firebase project (free to create) and connect every part of QwikMart to it. All Firebase settings files ship with <b>placeholders</b> (for example <code>your-firebase-project-id</code>, <code>YOUR_FIREBASE_API_KEY</code>, <code>YOUR_APP_ID</code>), and Steps 3 and 8 show you how to replace them with your own project.</div>
 
   <div class="stop box"><b>2. Your store starts empty. Demo data is not imported automatically.</b>
   The products, stores, banners, orders and demo accounts in the screenshots and the live preview are <b>not</b> loaded into your Firebase project. After installation, your website and apps show no products until you add your own in the admin panel (Step 7). There is also no admin account at first: Step 6 creates one.<br><br>
-  The demo data is included in <code>firebase/tools/emulator-data</code>, but QwikMart has no tool to copy it into a live Firebase project. Developers can explore it on their own computer with the Firebase Emulator (see <a href="#appA">Appendix A</a>).</div>
+  The demo data is included in <code>firebase/tools/emulator-data</code>. It is entirely <b>fictitious</b> (made-up names, <code>@example.com</code> e-mail addresses and placeholder phone numbers), but QwikMart has no tool to copy it into a live Firebase project. Developers can explore it on their own computer with the Firebase Emulator (see <a href="#appA">Appendix A</a>).</div>
 
   <div class="warn box"><b>3. Firebase "Blaze" (pay-as-you-go) plan is required</b>
   The backend uses Cloud Functions, which need the Blaze plan. Blaze includes a free monthly allowance, and small stores often pay very little, but Google needs a billing account. Set a budget alert (Step 1).</div>
@@ -191,11 +207,14 @@
   <div class="warn box"><b>4. Region: Mumbai (asia-south1)</b>
   The backend is built to run in Google's <b>asia-south1 (Mumbai)</b> region. Create your database there (Step 1). It works for customers in any country, but moving it to another region requires a developer to change the code.</div>
 
-  <div class="note box"><b>5. Android and web are ready. iOS needs extra work.</b>
-  The customer website, admin panel and both Android apps are ready to publish. The Flutter apps can also be built for iPhone, but iOS is <b>not set up</b> in the project. It needs a Mac, an Apple Developer account and some developer work (registering the iOS app in Firebase, push notification keys). <span class="tag t-dev">Developer</span></div>
+  <div class="stop box"><b>5. The mobile apps are provided for Android only.</b>
+  The customer website, admin panel and both Android apps are ready to publish. iOS is <b>not set up</b> in the project and is not part of this item. Flutter can build for iPhone in principle, but this needs extra work. It needs a Mac, an Apple Developer account and some developer work (registering the iOS app in Firebase, push notification keys). <span class="tag t-dev">Developer</span></div>
 
   <div class="note box"><b>6. Third-party accounts are yours</b>
-  Payment gateways (Stripe, Razorpay, PayPal, etc.), SMS providers, your email (SMTP) account, Google Play Console and the optional Google Gemini AI key all need accounts in <b>your</b> name. QwikMart only stores the keys you enter.</div>
+  Payment gateways (Stripe, Razorpay, PayPal, etc.), SMS providers, your email (SMTP) account, Google Play Console and the optional Google Gemini AI key all need accounts in <b>your</b> name. QwikMart only stores the keys you enter. External services such as Google Maps, SMS gateways and payment gateways involve <b>additional costs that are not covered by the purchase price</b>.</div>
+
+  <div class="note box"><b>7. Use of AI tools in creating this item</b>
+  AI coding assistants were used to help write and refactor parts of the source code and this documentation. All code was reviewed, tested and integrated by the author. Separately, QwikMart contains <b>optional</b> AI features for store owners (Google Gemini, with your own API key), which are switched off until you add a key.</div>
 </section>
 
 <!-- ============================================================ INCLUDED -->
@@ -230,11 +249,21 @@
 
   <h3>Main features</h3>
   <div class="grid2">
-    <div class="card"><h4>Selling</h4>Quick and eCommerce modes · delivery zones drawn on a map · multiple stores · per-store stock and prices · variants (size, colour…) · brands · taxes · promo codes · referrals · customer wallet</div>
+    <div class="card"><h4>Selling</h4>Quick and eCommerce modes · delivery zones drawn on a map · multiple stores · per-store stock and prices · variants (size, colour…) · brands · taxes · promo codes · referrals · customer wallet · several countries, each with its own currency and time zone</div>
     <div class="card"><h4>Payments</h4>Cash on Delivery · Wallet · Stripe · PayPal · Razorpay · Cashfree · PhonePe · PayTabs · Midtrans · Paystack</div>
     <div class="card"><h4>Delivery</h4>Rider sign-up with document upload and admin approval · automatic or manual assignment · live rider tracking · delivery OTP · cash collection · earnings and payouts</div>
-    <div class="card"><h4>Operations</h4>Drag-and-drop home page builder · returns and refunds · support chat · push and email notifications · reports · staff roles and permissions · bulk product upload · English, Arabic (right-to-left) and Hindi · optional AI (Google Gemini)</div>
+    <div class="card"><h4>Operations</h4>Drag-and-drop home page builder · returns and refunds · support chat · push and email notifications · reports · staff roles and permissions · bulk product upload · optional AI (Google Gemini)</div>
+    <div class="card"><h4>Languages</h4>English, Arabic (right-to-left) and Hindi built in · add more languages and translate the website and both apps from the admin panel, with no app update needed</div>
+    <div class="card"><h4>Web panels</h4>Super Admin panel · Store panel for store owners · Delivery partner panel for riders who prefer a browser</div>
   </div>
+
+  <div class="note box"><b>New in version 1.0.2</b>
+  <ul style="margin:4px 0 0;padding-left:20px">
+    <li><b>Languages from the admin panel</b>: add a language and translate the website, customer app and delivery app yourself. The apps pick up the new texts without a new Play Store release (see <a href="#languages">Languages &amp; translations</a>).</li>
+    <li><b>Currency and time zone per country</b>: customers pay in their own country's currency, and reports, surge hours and promo times follow each country's local time.</li>
+    <li><b>Home Builder</b>: a live preview that looks like the real shop (mobile, tablet and desktop), plus a colour and an icon for each category tab.</li>
+    <li>Updated privacy policy and other information pages.</li>
+  </ul></div>
 </section>
 
 <!-- ============================================================ NEED -->
@@ -263,6 +292,18 @@
     <tr><td>A text editor</td><td>Step 3</td><td><a href="https://code.visualstudio.com">Visual Studio Code</a> (free) is recommended.</td></tr>
     <tr><td><b>Flutter 3.41 or newer</b></td><td>Step 8 (apps)</td><td><a href="https://docs.flutter.dev/get-started/install">docs.flutter.dev/get-started/install</a></td></tr>
     <tr><td><b>Android Studio</b></td><td>Step 8 (apps)</td><td><a href="https://developer.android.com/studio">developer.android.com/studio</a>. It installs the Android SDK and Java.</td></tr>
+  </table>
+
+  <h3 id="requirements">Technical requirements</h3>
+  <table>
+    <tr><th style="width:38%">Requirement</th><th>Version</th></tr>
+    <tr><td>Flutter SDK (mobile apps)</td><td>Flutter <b>3.41 or newer</b> within Flutter 3.x (Dart <code>&gt;=3.11.1 &lt;4.0.0</code>)</td></tr>
+    <tr><td>Android build</td><td>compileSdk <b>36</b>, targetSdk <b>36</b>, minSdk 24, JDK 17 (bundled with Android Studio)</td></tr>
+    <tr><td>Node.js (Next.js website and admin panel, Cloud Functions)</td><td><b>Node.js 22 LTS</b> (Cloud Functions runtime <code>nodejs22</code>)</td></tr>
+    <tr><td>Firebase CLI</td><td>15.x or newer</td></tr>
+    <tr><td>Firebase plan</td><td><b>Blaze (pay-as-you-go)</b>, required for Cloud Functions</td></tr>
+    <tr><td>Java (only for the optional local emulators, Appendix A)</td><td>11 or newer</td></tr>
+    <tr><td>Mobile platforms</td><td><b>Android only</b> (iOS is not set up)</td></tr>
   </table>
 
   <p>To check that everything is installed, open a terminal and run:</p>
@@ -343,7 +384,7 @@ flutter doctor     <span class="c"># only needed for Step 8; fix anything marked
 <!-- ============================================================ STEP 3 -->
 <section class="chapter" id="step3">
   <h2><span class="num">7</span>Step 3: Put your Firebase details into the project <span class="tag t-cmd">Copy &amp; paste</span></h2>
-  <p class="lead">Now replace the author's Firebase settings with yours. Open the QwikMart folder in your text editor and change the files below. In each file, change only the highlighted values.</p>
+  <p class="lead">Now put your own Firebase settings into the project. The files contain placeholders such as <code>your-firebase-project-id</code> and <code>YOUR_FIREBASE_API_KEY</code>. Open the QwikMart folder in your text editor and change the files below. In each file, change only the highlighted values.</p>
 
   <div class="tip box"><b>Hidden files</b>Some file names start with a dot (e.g. <code>.firebaserc</code>), and Windows and macOS hide them by default. Visual Studio Code always shows them. In Windows File Explorer, use <b>View → Show → Hidden items</b>.</div>
 
@@ -357,14 +398,14 @@ flutter doctor     <span class="c"># only needed for Step 8; fix anything marked
 
   <h3>3.2 <code>firebase.json</code> in the main folder</h3>
   <p>Put your two Hosting site names (Step 2.2) into the two <code>"site"</code> lines:</p>
-<pre>"site": "<span class="ph">website-site</span>",   <span class="c">← was "qwikmart-infidec" (the line followed by "source": "web")</span>
+<pre>"site": "<span class="ph">website-site</span>",   <span class="c">← was "your-website-site" (the line followed by "source": "web")</span>
 ...
-"site": "<span class="ph">admin-site</span>",     <span class="c">← was "qwikmart-admin"   (the line followed by "source": "admin")</span></pre>
+"site": "<span class="ph">admin-site</span>",     <span class="c">← was "your-admin-site"   (the line followed by "source": "admin")</span></pre>
   <p>Leave everything else in this file unchanged. Do <b>not</b> edit <code>firebase/firebase.json</code>; it needs no project-specific values.</p>
 
   <h3>3.3 Backend settings file</h3>
   <ol class="steps">
-    <li>In <code>firebase/functions/</code>, find the file <code>.env.qwikmart-infidec</code>.</li>
+    <li>In <code>firebase/functions/</code>, find the file <code>.env.your-firebase-project-id</code>.</li>
     <li>Rename it to <code>.env.<span class="ph">YOUR-PROJECT-ID</span></code> (e.g. <code>.env.myshop-4f2a1</code>).</li>
     <li>Open it and set:</li>
   </ol>
@@ -402,7 +443,7 @@ NEXT_PUBLIC_FIREBASE_APP_ID=<span class="ph">appId</span>
 NEXT_PUBLIC_FIREBASE_FUNCTIONS_REGION=asia-south1
 NEXT_PUBLIC_USE_EMULATORS=false
 NEXT_PUBLIC_EMULATOR_HOST=127.0.0.1</pre>
-  <div class="stop box"><b>Check this line</b>The example file says <code>NEXT_PUBLIC_USE_EMULATORS=true</code>. It <b>must</b> be <code>false</code>. Otherwise the published admin panel tries to connect to a test server on your own computer and nothing loads.</div>
+  <div class="stop box"><b>Check this line</b><code>NEXT_PUBLIC_USE_EMULATORS</code> <b>must</b> be <code>false</code> in the version you publish. Otherwise the published admin panel tries to connect to a test server on your own computer and nothing loads.</div>
 
   <div class="note box"><b>Are these values secret?</b>No. The Firebase web settings are public by design: every website visitor's browser receives them. Your data is protected by the security rules uploaded in Step 4. Real secrets, such as payment and SMTP keys, are entered later in the admin panel and stored where only the Super Admin and the backend can read them.</div>
 </section>
@@ -521,7 +562,7 @@ node make-admin.mjs admin-key.json <span class="ph">you@yourbrand.com</span> "<s
 
   <h3>7.2 Where you deliver</h3>
   <ul class="check">
-    <li><b>Locations → Countries</b>: add your country and mark it as the default.</li>
+    <li><b>Locations → Countries</b>: add your country and mark it as the default. Set its <b>currency code</b> (customers in this country pay in this currency, so your payment gateway must support it), <b>currency symbol</b> and <b>time zone</b> (used for reports, surge hours and promo-code times). Add one country for each country you sell in.</li>
     <li><b>Locations → Zones → Add Zone</b>: draw your delivery area on the map and set delivery charges and delivery time. Customers outside every zone see "not serviceable".</li>
     <li><b>Locations → Stores → Add Store</b>: add each physical store or warehouse in a zone. The form also creates the <b>store owner's login</b> for the Store panel.</li>
   </ul>
@@ -563,7 +604,8 @@ node make-admin.mjs admin-key.json <span class="ph">you@yourbrand.com</span> "<s
   <h3>7.8 Content &amp; team</h3>
   <ul class="check">
     <li><b>Settings → Pages</b>: About Us, Privacy Policy, Terms and Refund Policy (Google Play requires a privacy policy).</li>
-    <li><b>Marketing → FAQs</b>, <b>Blog</b>, and <b>Settings → Languages</b> (English, Arabic and Hindi are included).</li>
+    <li><b>Marketing → FAQs</b> and <b>Blog</b>.</li>
+    <li><span class="tag t-opt">Optional</span> <b>Settings → Languages</b>: English, Arabic and Hindi are included. Add more languages and translate the texts here (see <a href="#languages">Languages &amp; translations</a>).</li>
     <li><b>Staff → Roles</b> and <b>Staff Users</b>: give team members only the permissions they need.</li>
   </ul>
 
@@ -625,7 +667,7 @@ flutter run</pre>
 <pre>storePassword=<span class="ph">your store password</span>
 keyPassword=<span class="ph">your key password</span>
 keyAlias=upload
-storeFile=<span class="ph">C:/Users/you/keys/upload-key.jks</span></pre>
+storeFile=<span class="ph">&lt;path-to-your-keystore&gt;</span>/upload-key.jks</pre>
   <div class="stop box"><b>Don't lose this key</b>If you lose the <code>.jks</code> file or its password, you won't be able to publish updates to your app. Back it up.</div>
 
   <h3>8.6 Allow phone login on Android (fingerprints)</h3>
@@ -687,6 +729,19 @@ flutter build appbundle --release --dart-define=FALLBACK_TO_MOCK=false</pre>
     <li>Track cash in <b>Cash Collection</b>, and pay riders through <b>Earnings/Payouts</b> and <b>Withdrawal Requests</b>.</li>
   </ol>
 
+  <h3>The delivery partner web panel</h3>
+  <p>Riders who prefer a laptop or tablet can work in the browser at <code>https://<span class="ph">your-admin-address</span>/delivery/login</code>, with the same email and password as the delivery app.</p>
+  <table>
+    <tr><th style="width:30%">Page</th><th>What the rider can do</th></tr>
+    <tr><td>Dashboard</td><td>Go online or offline, see active orders, today's deliveries, today's earnings and cash in hand, and accept new orders.</td></tr>
+    <tr><td>My Orders</td><td>Open an order, then <b>Accept</b>, <b>Mark as Picked Up</b>, <b>Out for Delivery</b> and <b>Enter OTP &amp; Deliver</b> (the customer gives the 6-digit code).</td></tr>
+    <tr><td>Return Pickups</td><td>Collect returned items from customers.</td></tr>
+    <tr><td>Cash Collection</td><td>Cash collected from Cash on Delivery orders and what has been handed over to you.</td></tr>
+    <tr><td>Earnings · Wallet &amp; Withdrawals</td><td>Earnings for today, this week, this month and all time. Request a withdrawal.</td></tr>
+    <tr><td>Chat · Profile</td><td>Chat with your support team. Change name, photo and password.</td></tr>
+  </table>
+  <div class="note box"><b>Live tracking needs the app</b>The web panel does not share the rider's live location. For live tracking on the customer's map, riders should use the delivery app while delivering.</div>
+
   <h3>Other daily tools</h3>
   <ul>
     <li><b>Chat</b>: reply to customers and riders in real time.</li>
@@ -697,15 +752,59 @@ flutter build appbundle --release --dart-define=FALLBACK_TO_MOCK=false</pre>
   </ul>
 </section>
 
+<!-- ============================================================ LANGUAGES -->
+<section class="chapter" id="languages">
+  <h2><span class="num">14</span>Languages &amp; translations <span class="tag t-easy">No coding</span></h2>
+  <p class="lead">You manage languages in the admin panel. The website, the customer app and the delivery app load them when they start, so you can add a language or fix a word <b>without building or publishing a new app</b>.</p>
+
+  <p>English, Arabic (right-to-left) and Hindi are built in. You can add any of 36 common languages from a list, or type your own language code.</p>
+
+  <h3>Add a language</h3>
+  <ol class="steps">
+    <li>In the admin panel, open <b>Settings → Languages</b> (in the left menu).</li>
+    <li>Click <b>Supported Languages List</b> and pick your language. The name, code and text direction are filled in for you. Arabic, Urdu, Persian and Hebrew are set to right-to-left automatically. You can also click <b>Add Language</b> and type a name and code (for example <code>fr</code> or <code>pt-br</code>).</li>
+    <li>Keep <b>Active</b> switched on and click <b>Save</b>. The language now appears in the language menu of the website and both apps.</li>
+    <li>Translate the texts (next section). Until you do, the new language shows the English texts.</li>
+  </ol>
+
+  <h3>Translate the texts</h3>
+  <p>Click the <b>Edit</b> (pencil) button next to a language, then choose <b>Edit Website</b>, <b>Edit Customer App</b> or <b>Edit Delivery Boy App</b>.</p>
+  <ol class="steps">
+    <li>Click <b>Copy missing keys from English</b>. Every text is added with its English wording.</li>
+    <li>Replace each English text with your translation. Tick <b>Only empty</b> or use the search box to find texts quickly.</li>
+    <li>Click <b>Save Translations</b>. Customers and riders see the new texts the next time they open the app or reload the website.</li>
+  </ol>
+  <div class="tip box"><b>Working with a translator</b>Use <b>Export JSON</b> to download the texts, send the file to your translator, and load the translated file back with <b>Import JSON</b>. Keep words in curly brackets, such as <code>{n}</code>, exactly as they are: the app replaces them with numbers or names.</div>
+  <p>You can also use this editor to change the <b>English</b> wording, for example to rename "Wallet" to "Credits". Open English and edit the text in the same way.</p>
+
+  <h3>Default language, switching off and deleting</h3>
+  <ul>
+    <li><b>Set as a default language</b> (in Edit): the language new customers start with. There is always one default language. It can't be switched off or deleted.</li>
+    <li><b>Deactivate</b>: hides the language from every menu. People who were using it switch to the default language.</li>
+    <li><b>Delete</b>: removes the language <b>and all its translations</b>. Export them first if you might need them again.</li>
+  </ul>
+
+  <h3>Where customers and riders change language</h3>
+  <table>
+    <tr><th style="width:30%">Where</th><th>How</th></tr>
+    <tr><td>Website</td><td>Language menu in the top bar, or the <b>Profile</b> page</td></tr>
+    <tr><td>Customer app</td><td><b>Profile → Language</b></td></tr>
+    <tr><td>Delivery app</td><td><b>Profile → Language</b></td></tr>
+  </table>
+
+  <div class="note box"><b>Product names and pages</b>Product names, categories, banners, information pages, FAQs and promo codes are not translated here. You type them in each language on their own edit screens, or use the <b>Generate with AI</b> button if you added a Google Gemini key (Step 7.7).</div>
+  <div class="note box"><b>The web panels stay in English</b>The editor also has an <b>Admin Panel</b> tab, but the Admin, Store and Delivery web panels are shown in English.</div>
+</section>
+
 <!-- ============================================================ COSTS -->
 <section class="chapter" id="costs">
-  <h2><span class="num">14</span>Costs, security &amp; maintenance</h2>
+  <h2><span class="num">15</span>Costs, security &amp; maintenance</h2>
 
   <h3>What you pay for</h3>
   <ul>
     <li><b>Firebase (Blaze)</b>: you pay for what you use: database reads and writes, function runs, storage and hosting traffic. There is a free monthly allowance. Costs grow with orders and active riders, because riders' locations are saved every 10 seconds while they are online. Keep the budget alert from Step 1.</li>
     <li><b>HOT_MIN_INSTANCES=1</b> (Step 3.3) adds a small fixed monthly cost, in exchange for faster first page loads.</li>
-    <li>Google Play registration, your domain, payment gateway fees, SMS and email services are billed by those providers.</li>
+    <li>Google Play registration, your domain, payment gateway fees, SMS gateways, email services, Google Maps (only if you replace the included OpenStreetMap maps) and the optional Gemini AI are billed by those providers. <b>These costs are not covered by the purchase price.</b></li>
   </ul>
 
   <h3>Security checklist</h3>
@@ -720,12 +819,12 @@ flutter build appbundle --release --dart-define=FALLBACK_TO_MOCK=false</pre>
   </ul>
 
   <h3>Updating QwikMart later</h3>
-  <p>When you install a new version, keep a copy of the files you edited (see <a href="#appB">Appendix B</a>) and copy them back into the new version. Then deploy again: run the backend command from Step 4, the website and admin command from Step 5, and build new app versions with a higher version number (Step 8.7). Your data stays safe in Firebase while you update.</p>
+  <p>When you install a new version, keep a copy of the files you edited (see <a href="#appB">Appendix B</a>) and copy them back into the new version. Then deploy again: run the backend command from Step 4, the website and admin command from Step 5, and build new app versions with a higher version number (Step 8.7). Your data stays safe in Firebase while you update. Your languages and translations are stored in Firebase too, so they are kept.</p>
 </section>
 
 <!-- ============================================================ TROUBLE -->
 <section class="chapter" id="trouble">
-  <h2><span class="num">15</span>Troubleshooting</h2>
+  <h2><span class="num">16</span>Troubleshooting</h2>
   <table>
     <tr><th style="width:36%">Problem</th><th>Solution</th></tr>
     <tr><td>Deploy says the project must be on the <b>Blaze plan</b>.</td><td>Upgrade the project (Step 1.2) and deploy again.</td></tr>
@@ -746,6 +845,9 @@ flutter build appbundle --release --dart-define=FALLBACK_TO_MOCK=false</pre>
     <tr><td>A payment gateway doesn't appear at checkout.</td><td>It must be <b>enabled</b> and have <b>all</b> of its keys filled in (System Settings → Payment Gateways). Some gateways only support certain currencies.</td></tr>
     <tr><td>A rider can't go online.</td><td>Allow location permission ("Allow all the time" on Android) and make sure the rider is approved for a zone.</td></tr>
     <tr><td>Invoice links don't open.</td><td>Complete Step 4.2, then try again.</td></tr>
+    <tr><td>A new language doesn't appear in the app or website.</td><td>Check that it is <b>Active</b> in <b>Settings → Languages</b>, then close and reopen the app (or reload the website).</td></tr>
+    <tr><td>Some texts still show in English.</td><td>Those texts haven't been translated yet. Open the language, tick <b>Only empty</b>, fill them in and click <b>Save Translations</b>.</td></tr>
+    <tr><td>Prices or a payment show the wrong currency.</td><td>Check the currency code and symbol of the customer's country in <b>Locations → Countries</b> (Step 7.2), and that your payment gateway supports that currency.</td></tr>
   </table>
 </section>
 
@@ -777,11 +879,12 @@ cd customer_app &amp;&amp; flutter run --dart-define=USE_EMULATORS=true</pre>
 
   <table>
     <tr><th>Demo login (local only)</th><th>Email</th><th>Password</th></tr>
-    <tr><td>Super Admin</td><td>admin@gmail.com</td><td>123456</td></tr>
-    <tr><td>Store owner</td><td>mumbai@store.com</td><td>Mumbai@1</td></tr>
-    <tr><td>Delivery partner</td><td>alex@gmail.com</td><td>Alex@1234</td></tr>
-    <tr><td>Customer</td><td>customer@gmail.com</td><td>123456</td></tr>
+    <tr><td>Super Admin</td><td>admin@example.com</td><td>123456</td></tr>
+    <tr><td>Store owner</td><td>mumbai.store@example.com</td><td>Mumbai@1</td></tr>
+    <tr><td>Delivery partner</td><td>alex@example.com</td><td>Alex@1234</td></tr>
+    <tr><td>Customer</td><td>customer@example.com (or phone +91 9876543210, OTP 123456)</td><td>123456</td></tr>
   </table>
+  <p>All people, e-mail addresses (<code>@example.com</code>) and phone numbers in the demo data are fictitious.</p>
   <div class="stop box"><b>Before you publish again</b>Set <code>NEXT_PUBLIC_USE_EMULATORS=false</code> in both <code>.env.local</code> files again. Never create these demo accounts in your live project: their passwords are public.</div>
   <p>The emulator doesn't save your changes when it stops. To keep them, add <code>--export-on-exit=my-data</code> to the start command, using a <b>different</b> folder name. Don't overwrite <code>tools/emulator-data</code>.</p>
   <p>Both apps also have an offline demo mode that needs no Firebase at all: <code>flutter run --dart-define=USE_MOCK=true</code>.</p>
@@ -819,8 +922,9 @@ cd customer_app &amp;&amp; flutter run --dart-define=USE_EMULATORS=true</pre>
     <tr><td>Backend</td><td>Firebase Cloud Functions v2 (TypeScript, Node.js 22, region <code>asia-south1</code>), Cloud Firestore, Cloud Storage, Firebase Authentication (email/password, phone OTP, anonymous guests), Firebase Cloud Messaging. There is no separate server and no SQL database.</td></tr>
     <tr><td>Admin / Store / Delivery panels</td><td>Next.js 15, React 19, TypeScript, Tailwind CSS, Firebase JS SDK, deployed with Firebase Hosting (web frameworks).</td></tr>
     <tr><td>Customer website</td><td>Next.js 15, React 19, Tailwind CSS, Firebase JS SDK, Leaflet / OpenStreetMap maps (no map API key needed).</td></tr>
-    <tr><td>Mobile apps</td><td>Flutter 3.41+ (Dart 3.11), Riverpod, go_router, FlutterFire, flutter_map / OpenStreetMap. Android: minSdk 24, targetSdk 36.</td></tr>
+    <tr><td>Mobile apps</td><td>Flutter 3.41+ (Dart 3.11), Riverpod, go_router, FlutterFire, flutter_map / OpenStreetMap. Android only: compileSdk 36, targetSdk 36, minSdk 24. iOS is not set up.</td></tr>
     <tr><td>Payments</td><td>Processed in Cloud Functions: Stripe, PayPal, Razorpay, Cashfree, PhonePe, PayTabs, Midtrans, Paystack, plus COD and wallet.</td></tr>
+    <tr><td>Languages</td><td>Firestore <code>languages/{code}</code> and <code>translations/{code}_{website|customer_app|delivery_app}</code>, loaded at start-up by <code>web/src/lib/i18n-remote.ts</code> and <code>lib/core/l10n/remote_l10n.dart</code> (customer app) / <code>lib/core/remote_l10n.dart</code> (delivery app). Admin texts override the built-in ones, and missing texts fall back to English. The admin build (<code>npm run build</code>) refreshes the translator key lists from the app and website sources.</td></tr>
     <tr><td>Secrets</td><td>Stored in Firestore <code>settings/private_*</code> documents that only the Super Admin and the backend can read. They are edited in System Settings.</td></tr>
   </table>
   <h3>Folder structure</h3>
@@ -831,7 +935,7 @@ cd customer_app &amp;&amp; flutter run --dart-define=USE_EMULATORS=true</pre>
 ├── delivery_app/      Delivery partner Android app (Flutter)
 ├── firebase/
 │   ├── functions/     Cloud Functions (backend code)
-│   ├── tools/         Developer tools + emulator-data/ (local demo data)
+│   ├── tools/         emulator-data/ (fictitious local demo data) + image credits
 │   ├── firestore.rules, storage.rules, firestore.indexes.json
 │   └── firebase.json  Backend + emulator configuration
 ├── firebase.json      Hosting configuration (website + admin)
@@ -847,9 +951,8 @@ cd customer_app &amp;&amp; flutter run --dart-define=USE_EMULATORS=true</pre>
   <p>If you're stuck, please contact us. Include your purchase code, the step number in this guide, and a screenshot of any error message.</p>
   <table>
     <tr><th style="width:30%">Channel</th><th>Details</th></tr>
-    <tr><td>Email</td><td><span class="ph">[your support email]</span></td></tr>
-    <tr><td>CodeCanyon</td><td><span class="ph">[your CodeCanyon profile link]</span>, then the item's <b>Support</b> tab</td></tr>
-    <tr><td>Response time</td><td><span class="ph">[e.g. within 1–2 business days]</span></td></tr>
+    <tr><td>Email</td><td><a href="mailto:infidec5@gmail.com">infidec5@gmail.com</a></td></tr>
+    <tr><td>CodeCanyon</td><td>The item's <b>Support</b> tab on CodeCanyon</td></tr>
   </table>
   <p>Item support covers questions about the item, help with reported bugs, and help with included third-party assets. It does <b>not</b> cover installation on your servers, customisation, or problems caused by third-party services (Firebase billing, payment gateway approval, Google Play review). Those can be offered as a separate paid service.</p>
 

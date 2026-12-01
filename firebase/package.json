@@ -2,6 +2,9 @@
   "name": "qwikmart-firebase",
   "private": true,
   "description": "QwikMart Firebase backend: rules, indexes, Cloud Functions, emulator tooling",
+  "engines": {
+    "node": "22"
+  },
   "scripts": {
     "build": "npm --prefix functions run build",
     "emulators": "npm run build && firebase emulators:start --project qwikmart-37299",
